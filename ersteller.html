@@ -8,7 +8,7 @@
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
 <meta name="robots" content="noindex">
-<script src="config.js?v=2"></script><script src="start.js?v=2"></script>
+<script src="config.js?v=2"></script><script src="start.js?v=3"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -82,6 +82,7 @@ header a{color:var(--neon);display:inline-block;padding:10px 16px 10px 0;font-we
 <header><div><h1>Ersteller</h1><p>Nur für dich als Gründer.</p><div id="stat"></div><button id="logout" type="button" style="margin-top:14px" hidden>Abmelden</button><div><a href="index.html">Zum Club</a><a href="merch.html">Zum Shop</a></div></div><div id="pic"></div></header>
 <p id="msg" role="status">Daten werden geladen …</p>
 <form id="login" class="band" hidden style="max-width:460px"><h2 id="l-t">Anmelden</h2><p id="l-m"></p><input type="email" id="l-mail" autocomplete="username" readonly hidden><label for="l-pw">Passwort</label><input type="password" id="l-pw" autocomplete="current-password" minlength="10" required><p style="font-size:15px;margin-top:6px">Mindestens 10 Zeichen. Nimm eins, das du sonst nirgends benutzt.</p><div class="b" style="margin-top:14px"><button class="go">Anmelden</button><button type="button" id="l-neu">Zum ersten Mal hier: Konto anlegen</button><button type="button" id="l-reset">Passwort vergessen</button></div></form>
+<div id="l-w" class="band" hidden style="max-width:520px"><h2>E-Mail bestätigen</h2><p>Öffne in Gmail die Nachricht von <b>noreply@vortex-e470f.firebaseapp.com</b>, auch im Spam, und tippe auf den Link. Die E-Mail von FormSubmit ist eine andere.</p><div class="b" style="margin-top:14px"><button class="go" type="button" id="l-ok">Ich habe bestätigt</button><button type="button" id="l-re">E-Mail nochmal senden</button></div></div>
 <div id="x-in" hidden>
 <div id="tabs" role="group" aria-label="Bereiche"><button type="button" data-t="req">Anfragen</button><button type="button" data-t="mem">Mitglieder</button><button type="button" data-t="ord">Bestellungen</button><button type="button" data-t="merch">Merch</button><button type="button" data-t="mail" id="t-mail" hidden>E-Mail</button></div>
 <section class="band" data-s="req"><div class="in"><h2>Neue Anfragen</h2><div id="req"></div></div></section>
@@ -198,7 +199,10 @@ $('logout').onclick=vxLogout}$('no').onclick=()=>$('dlg').close();
 $('frm').onsubmit=async e=>{e.preventDefault();const d={};for(const k of['name','mail','street','city','land','rapid','since'])d[k]=$('f-'+k).value.trim();if(await run(()=>{const b=db.batch(),p=people.find(x=>x.id===edit);b.update(db.doc('people/'+edit),d);b.set(db.doc('status/'+edit),{s:'ja',since:d.since,nr:p.nr});return b.commit()},'Gespeichert.'))$('dlg').close()};
 draw();
 (async()=>{db=await window.claude?.use?.('db')||null;if(!db)return say(window.VORTEX?'Die Datenbank ist noch nicht eingerichtet. Folge der Anleitung in ANLEITUNG.txt.':'Speichern geht hier nicht. Öffne die Seite auf claude.ai und melde dich mit deinem Konto an.');
- const me=(await(await window.claude.use('user'))?.isOwner())??false;$('login').hidden=me||!window.vxLogin;$('logout').hidden=!me||!window.vxLogin;if(!me&&window.vxLogin&&await vxLogin.offen()){$('logout').hidden=false;return say('Bestätige zuerst deine E-Mail. Öffne die Nachricht an '+vxLogin.mail+', auch im Spam, tippe auf den Link und lade diese Seite neu.')}if(!me)return say(window.vxLogin?'Melde dich hier mit deinem Passwort an.':'Nur der Ersteller kann diesen Bereich nutzen.');$('x-in').hidden=false;$('tox').hidden=false;$('t-mail').hidden=!window.VORTEX;
+ const me=(await(await window.claude.use('user'))?.isOwner())??false;$('login').hidden=me||!window.vxLogin;$('logout').hidden=!me||!window.vxLogin;if(!me&&window.vxLogin&&await vxLogin.offen()){$('logout').hidden=false;$('login').hidden=true;$('l-w').hidden=false;say('Fast fertig: Bestätige noch deine E-Mail.');
+ const chk=async laut=>{try{if(await vxLogin.pruefen())return location.reload();if(laut)say('Noch nicht bestätigt. Tippe zuerst auf den Link in der E-Mail von vortex-e470f.')}catch{if(laut)say('Das hat nicht geklappt. Lade die Seite neu.')}};
+ $('l-ok').onclick=()=>chk(true);$('l-re').onclick=async()=>{$('l-re').disabled=true;try{await vxLogin.nochmal();say('E-Mail ist unterwegs an '+vxLogin.mail+'. Schau auch im Spam nach.')}catch(e){say(e.code==='auth/too-many-requests'?'Zu viele E-Mails. Warte ein paar Minuten.':'Das hat nicht geklappt. Bitte versuch es noch einmal.')}setTimeout(()=>$('l-re').disabled=false,30000)};
+ setInterval(()=>chk(false),6000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk(false)});return}if(!me)return say(window.vxLogin?'Melde dich hier mit deinem Passwort an.':'Nur der Ersteller kann diesen Bereich nutzen.');$('x-in').hidden=false;$('tox').hidden=false;$('t-mail').hidden=!window.VORTEX;
  const t=setTimeout(()=>say('Die Daten laden nicht. Lade die Seite neu.'),10000);
  const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(c==='people'&&!s.metadata?.fromCache&&!fresh){fresh=true;clearTimeout(t);$('add').disabled=false;say('')}draw()},()=>{clearTimeout(t);say('Kein Zugriff. Nur der Ersteller kann diese Daten sehen.')});
  db.doc('settings/contact').onSnapshot(d=>{if(document.activeElement!==$('em'))$('em').value=(d.exists&&d.data().mail)||window.VORTEX?.mail||'';$('es').disabled=false},()=>{});
