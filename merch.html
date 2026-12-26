@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>VORTEX Merch</title>
+<meta name="claude:search" content="Merch-Shop des Fanclubs VORTEX auf Deutsch mit Fanschal und Stickern. Besucher wählen die Menge, sehen die Summe im Warenkorb und schicken die Bestellung per E-Mail ab. Fotos, grün-weißes Totenkopf-Motiv und Pinselschrift im Kurven-Stil. Auch: Fanshop, Onlineshop, Bestellseite.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
+</style>
+<script src="config.js"></script><script src="start.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:clamp(30px,6vw,46px)}h3{font-size:26px}p{margin:0}
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--hot);color:#fff;font:600 17px Outfit,sans-serif;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}
+svg text{font-family:Knewave,Impact,sans-serif}:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{position:relative;overflow:hidden;background:var(--bg)}#rays{position:absolute;inset:0;width:100%;height:100%}
+nav{position:relative;display:flex;flex-wrap:wrap;gap:0 20px;padding:6px max(5vw,16px);background:var(--deep)}nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}nav a[hidden]{display:none}nav a:last-child{margin-left:auto;color:var(--neon);font-weight:600}
+.pic img{display:block;width:100%;height:auto;image-rendering:pixelated}.lead{position:relative;background:var(--deep);padding:26px max(5vw,16px) 34px}h1{font-size:clamp(44px,11vw,92px)}.lead p{font-size:19px;margin:8px 0 18px;max-width:48ch}
+</style>
+<header><nav aria-label="Seite"><a href="index.html">Zum Club</a><a href="#korb">Warenkorb (<span id="cnt">0</span>)</a></nav>
+<div class="pic"><img src="img/schal.png" width="1576" height="218" alt="Originalentwurf des Schals: Einebeissen mit Totenkopf in der Mitte"></div>
+<div class="lead"><div class="in"><h1>VORTEX Merch</h1><p>Schal und Sticker mit unserem Einebeissen-Motiv.</p><a class="btn" href="#merch">Merch ansehen</a></div></div></header>
+<style>
+#merch{background:#fff;color:#0a130e}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 28px;margin-top:26px}
+article{display:flex;flex-direction:column}.shot{border-radius:16px;overflow:hidden;margin-bottom:14px}.shot svg,.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+article p{color:#33463b;margin:4px 0 12px}.row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row b{font-size:24px;margin-right:auto}
+.row select{min-height:48px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif;padding:0 10px;color-scheme:light}.eg{font-size:15px;color:#33463b;margin-top:8px}
+</style>
+<section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Die Bilder zeigen das Motiv ohne Vereinswappen.</p><div id="list"></div></div></section>
+<style>
+#korb{background:var(--bg)}.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px;margin-top:22px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid #ffffff40}.q{display:flex;align-items:center;gap:4px}.q button{width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:none;color:#fff;font:600 20px Outfit,sans-serif;cursor:pointer}.q span{min-width:28px;text-align:center}
+#sum{display:flex;justify-content:space-between;font-size:24px;font-weight:600;padding-top:16px}
+#korb label{display:block;font-weight:600;margin-bottom:6px}#korb input,#korb select,#korb textarea{width:100%;min-height:48px;padding:11px 14px;border:2px solid #a9d6bf;border-radius:10px;background:var(--deep);color:#fff;font:16px Outfit,sans-serif;margin-bottom:16px}
+#out{white-space:pre-line;background:#fff;color:#0a130e;border-radius:12px;padding:16px;margin-bottom:14px;overflow-wrap:anywhere}.n{font-size:15px;color:#e1f1e8;margin-top:12px}footer{padding:26px max(5vw,16px);color:var(--soft)}
+</style>
+<section class="band" id="korb"><div class="in"><h2>Dein Warenkorb</h2><div class="co"><div><div id="items" aria-live="polite"></div><div id="sum"><span>Summe</span><span id="tot"></span></div><p class="n">Versandkosten kommen noch dazu.</p></div>
+<div><label for="who">Name</label><input id="who" autocomplete="name" maxlength="60"><label for="mail">Deine E-Mail</label><input type="email" id="mail" autocomplete="email" maxlength="80"><label for="adr">Lieferadresse</label><textarea id="adr" rows="3" maxlength="200" autocomplete="street-address"></textarea><label for="note">Nachricht (freiwillig)</label><textarea id="note" rows="2" maxlength="300"></textarea>
+<label>Dein Bestelltext</label><div id="out"></div><button class="btn" id="send" type="button">Bestellung senden</button> <button class="btn" id="copy" type="button" style="background:#0a130e">Text kopieren</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="viaauto" hidden style="font-size:15px;margin-top:10px">Beim Senden geht dein Text über den Dienst FormSubmit an den Gründer. FormSubmit speichert ihn 30 Tage.</p><p class="n">Die Bestellung geht an <span class="to"></span>. Bezahlt wird nicht hier, der Gründer meldet sich bei dir.</p></div></div></div></section>
+<footer><div class="in">VORTEX ist ein unabhängiger Fanclub. Dieser Shop gehört nicht zum SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a></div></footer>
+<script>
+// Nachrichten an den Gründer: mit config.js (eigene Website) automatisch, sonst über die Mail-App
+window.vx={to:window.VORTEX?.mail||'ghost4ops8@gmail.com',auto:!!window.VORTEX?.auto,base:!!window.VORTEX?.firebase?.apiKey,
+show(){for(const e of document.querySelectorAll('.to'))e.textContent=this.to;for(const e of document.querySelectorAll('.viaauto'))e.hidden=!this.auto;if(this.base)for(const e of document.querySelectorAll('.viaauto'))e.textContent='Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer kann sie lesen.'},
+miss(list,msg){for(const[i,n]of list){const e=document.getElementById(i),bad=!e.value.trim()||!e.validity.valid;if(bad){msg.textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus();return true}}return false},
+async send(sub,text,from,btn,msg,rec){
+ if(!this.auto){const q=encodeURIComponent,box=(t,h)=>{const a=document.createElement('a');a.className='btn';a.style.margin='0 8px 8px 0';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a},cp=(t,v)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='margin:0 8px 8px 0;background:#0a130e';b.textContent=t;b.onclick=async()=>{try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent=t,2000)};return b},p=t=>{const e=document.createElement('span');e.style.cssText='display:block;margin:6px 0 10px';e.textContent=t;return e};
+ msg.replaceChildren(p('Fast fertig! Womit möchtest du die Nachricht schicken?'),box('Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+q(this.to)+'&su='+q(sub)+'&body='+q(text)),box('Andere Mail-App','mailto:'+q(this.to)+'?subject='+q(sub)+'&body='+q(text)),p('Öffnet sich nichts? Kopiere beides und schreib selbst eine E-Mail:'),cp('Adresse kopieren',this.to),cp('Nachricht kopieren',text),p('Deine Nachricht ist erst verschickt, wenn du in der E-Mail auf Senden tippst.'));msg.scrollIntoView({block:'center'});return}
+ btn.disabled=true;msg.textContent='Wird gesendet …';let saved=false,mailed=false;
+ if(this.base)try{const db=await window.claude.use('db');await Promise.race([db.doc(rec.c+'/'+crypto.randomUUID()).set(rec.d),new Promise((_,n)=>setTimeout(n,12000))]);saved=true}catch{}
+ try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(this.to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(saved?{_subject:sub,Nachricht:'Neuer Eintrag. Öffne den Bereich Ersteller, um ihn zu sehen.'}:{_subject:sub,_template:'box',email:from,Nachricht:text})}),d=await r.json();mailed=r.ok&&String(d.success)==='true'}catch{}
+ msg.textContent=saved||mailed?'Danke! Deine Nachricht ist beim Gründer angekommen.':'Das Senden hat nicht geklappt. Kopiere den Text und schick ihn an '+this.to+'.';
+ setTimeout(()=>btn.disabled=false,4000)}};
+vx.show();
+(async()=>{const ok=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),db=await window.claude?.use?.('db');if(!db)return;
+ db.doc('settings/contact').onSnapshot(s=>{const m=s.exists&&s.data().mail;if(ok(m||'')){vx.to=m;vx.show()}},()=>{});})();
+</script>
+<script>{
+// Preise und Größen hier ändern
+const D=[
+{id:'schal',n:'Fanschal „Einebeissen“',t:'Gestrickter HDC-Schal mit Totenkopf in der Mitte und dunkelgrünen Fransen.',p:10,img:'schal-foto.jpg'},
+{id:'sticker',n:'Sticker, 12 × 10 cm',t:'Papiersticker mit dem Einebeissen-Motiv. Preis pro Stück.',p:2,bg:'#d9202e'}];
+const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
+const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+const art={
+sticker:`<g transform="rotate(-9 200 150)">${logo(66,34,216)}</g><g transform="rotate(7 200 150)">${logo(118,84,232)}</g>`};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pic=p=>/^\/_blob\/[\w-]+$|^data:image\/jpeg;base64,[\w+/=]+$/.test(p.img||'')?p.img:p.img&&/^[\w.-]+$/.test(p.img)?'img/'+p.img:'';
+const thumb=p=>pic(p)?`<img src="${pic(p)}" alt="${esc(p.n)}">`:art[p.id]?`<svg viewBox="0 0 400 300" aria-hidden="true">${art[p.id]}</svg>`:'<img src="img/design.jpg" alt="Einebeissen-Motiv">';
+let P=D,owner=false,sdb=null,edit=null;
+const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
+$('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p><div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button></div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
+for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];
+$('hint').hidden=!P.some(p=>D.includes(p))};
+list();
+let cart={};
+const lines=()=>Object.entries(cart).map(([k,q])=>{const[id,s]=k.split('|'),p=P.find(x=>x.id===id);return p&&{k,q,p,name:p.n+(s?', Größe '+s:'')}}).filter(Boolean);
+const text=()=>{const l=lines(),sum=l.reduce((a,x)=>a+x.q*x.p.p,0);return l.length?'Bestellung bei VORTEX\n'+l.map(x=>`${x.q} × ${x.name}: ${eur(x.q*x.p.p)}`).join('\n')+`\nSumme: ${eur(sum)} (ohne Versand)`+($('who').value.trim()?'\nName: '+$('who').value.trim():'')+($('mail').value.trim()?'\nE-Mail: '+$('mail').value.trim():'')+($('adr').value.trim()?'\nLieferadresse: '+$('adr').value.trim().replace(/\s*\n\s*/g,', '):'')+($('note').value.trim()?'\nNachricht: '+$('note').value.trim():''):'Leg zuerst etwas in den Warenkorb.'};
+const save=()=>window.claude?.hot?.snapshot?.(()=>({cart,who:$('who').value,mail:$('mail').value,adr:$('adr').value,note:$('note').value,size:$('size-shirt')?.value}));
+const show=()=>{const l=lines().map(x=>({...x,h:esc(x.name),k:esc(x.k)}));$('items').innerHTML=l.map(x=>`<div class="li"><span>${x.h}<br>${eur(x.q*x.p.p)}</span><span class="q"><button data-k="${x.k}" data-d="-1" aria-label="${x.h} weniger">−</button><span>${x.q}</span><button data-k="${x.k}" data-d="1" aria-label="${x.h} mehr">+</button></span></div>`).join('')||'<p>Noch leer. Such dir oben etwas aus.</p>';$('tot').textContent=eur(l.reduce((a,x)=>a+x.q*x.p.p,0));$('cnt').textContent=l.reduce((a,x)=>a+x.q,0);$('out').textContent=text();save()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const s=$('size-'+b.dataset.add),k=b.dataset.add+(s?'|'+s.value:'');cart[k]=(cart[k]||0)+1;b.textContent='Hinzugefügt';setTimeout(()=>b.textContent='In den Warenkorb',1200);show()}else if(b.dataset.k){const k=b.dataset.k;cart[k]+=+b.dataset.d;if(cart[k]<1)delete cart[k];show()}});
+document.addEventListener('input',show);
+const okay=()=>{if(!lines().length){$('smsg').textContent='Dein Warenkorb ist leer. Leg oben zuerst etwas hinein.';return false}return!vx.miss([['who','Name'],['mail','Deine E-Mail'],['adr','Lieferadresse']],$('smsg'))};
+$('send').addEventListener('click',()=>okay()&&vx.send('VORTEX Bestellung',text(),$('mail').value.trim(),$('send'),$('smsg'),{c:'orders',d:{text:text().slice(0,2000),sent:new Date().toLocaleDateString('sv'),done:false}}));
+$('copy').addEventListener('click',async()=>{if(!okay())return;try{await navigator.clipboard.writeText(text());$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('out'));$('copy').textContent='Markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
+const start=d=>{cart=d?.cart||{};$('who').value=d?.who||'';$('note').value=d?.note||'';$('mail').value=d?.mail||'';$('adr').value=d?.adr||'';if(d?.size&&$('size-shirt'))$('size-shirt').value=d.size;show()};
+
+(async()=>{sdb=await window.claude?.use?.('db');if(!sdb)return;
+ sdb.collection('products').onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])),ok=p=>!p.del&&typeof p.n==='string'&&typeof p.p==='number';
+  P=[...D.map(p=>m.get(p.id)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);list();show()},()=>{});})();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script></body></html>

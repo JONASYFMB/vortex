@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Ersteller</title>
+<meta name="claude:search" content="Verwaltung für den Fanclub VORTEX auf Deutsch, nur für den Besitzer. Er bearbeitet Anfragen, Mitglieder mit Nummer und Rang, Bestellungen und Merch mit Preis, Größen und Foto. Schwarz, Grün und Weiß mit Totenkopf. Auch: Mitgliederverwaltung, Admin-Bereich.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
+</style>
+<meta name="robots" content="noindex">
+<script src="config.js"></script><script src="start.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
+body{margin:0;background:var(--deep);color:var(--ink);font:17px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:clamp(30px,6vw,46px)}h3{font-size:26px}p{margin:0}
+.band{padding:clamp(36px,6vw,72px) max(5vw,16px)}.in{max-width:1160px;margin:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border:0;border-radius:99px;background:var(--hot);color:#fff;font:600 17px Outfit,sans-serif;text-decoration:none;cursor:pointer}.btn:disabled{opacity:.45;cursor:default}
+svg text{font-family:Knewave,Impact,sans-serif}:focus-visible{outline:3px solid var(--neon);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="shop" hidden>
+<style>
+header{position:relative;overflow:hidden;background:var(--bg)}#rays{position:absolute;inset:0;width:100%;height:100%}
+nav{position:relative;display:flex;flex-wrap:wrap;gap:0 20px;padding:6px max(5vw,16px);background:var(--deep)}nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}nav a[hidden]{display:none}nav a:last-child{margin-left:auto;color:var(--neon);font-weight:600}
+.pic img{display:block;width:100%;height:auto;image-rendering:pixelated}.lead{position:relative;background:var(--deep);padding:26px max(5vw,16px) 34px}h1{font-size:clamp(44px,11vw,92px)}.lead p{font-size:19px;margin:8px 0 18px;max-width:48ch}
+</style>
+<header><nav aria-label="Seite"><a href="index.html">Zum Club</a><a href="#ersteller" id="tox" hidden>Ersteller</a><a href="#korb">Warenkorb (<span id="cnt">0</span>)</a></nav>
+<div class="pic"><img src="img/schal.png" width="1576" height="218" alt="Originalentwurf des Schals: Einebeissen mit Totenkopf in der Mitte"></div>
+<div class="lead"><div class="in"><h1>VORTEX Merch</h1><p>Schal und Sticker mit unserem Einebeissen-Motiv.</p><a class="btn" href="#merch">Merch ansehen</a></div></div></header>
+<style>
+#merch{background:#fff;color:#0a130e}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 28px;margin-top:26px}
+article{display:flex;flex-direction:column}.shot{border-radius:16px;overflow:hidden;margin-bottom:14px}.shot svg,.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+article p{color:#33463b;margin:4px 0 12px}.row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row b{font-size:24px;margin-right:auto}
+.row select{min-height:48px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif;padding:0 10px;color-scheme:light}.own{display:flex;gap:8px;margin-top:12px}.own button{min-height:44px;padding:0 18px;border:2px solid #0a130e;border-radius:99px;background:#fff;color:#0a130e;font:600 16px Outfit,sans-serif;cursor:pointer}#pd{border:0;border-radius:16px;padding:22px;width:min(94vw,460px);background:#fff;color:#0a130e;color-scheme:light}#pd::backdrop{background:#000a}#pd label{display:block;font-weight:600;margin:12px 0 4px}#pd input,#pd textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif}.eg{font-size:15px;color:#33463b;margin-top:8px}
+</style>
+<section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Die Bilder zeigen das Motiv ohne Vereinswappen.</p><div id="list"></div></div></section>
+<style>
+#korb{background:var(--bg)}.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px;margin-top:22px}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid #ffffff40}.q{display:flex;align-items:center;gap:4px}.q button{width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:none;color:#fff;font:600 20px Outfit,sans-serif;cursor:pointer}.q span{min-width:28px;text-align:center}
+#sum{display:flex;justify-content:space-between;font-size:24px;font-weight:600;padding-top:16px}
+#korb label{display:block;font-weight:600;margin-bottom:6px}#korb input,#korb select,#korb textarea{width:100%;min-height:48px;padding:11px 14px;border:2px solid #a9d6bf;border-radius:10px;background:var(--deep);color:#fff;font:16px Outfit,sans-serif;margin-bottom:16px}
+#out{white-space:pre-line;background:#fff;color:#0a130e;border-radius:12px;padding:16px;margin-bottom:14px;overflow-wrap:anywhere}.n{font-size:15px;color:#e1f1e8;margin-top:12px}footer{padding:26px max(5vw,16px);color:var(--soft)}
+</style>
+<section class="band" id="korb"><div class="in"><h2>Dein Warenkorb</h2><div class="co"><div><div id="items" aria-live="polite"></div><div id="sum"><span>Summe</span><span id="tot"></span></div><p class="n">Versandkosten kommen noch dazu.</p></div>
+<div><label for="who">Name</label><input id="who" autocomplete="name" maxlength="60"><label for="mail">Deine E-Mail</label><input type="email" id="mail" autocomplete="email" maxlength="80"><label for="adr">Lieferadresse</label><textarea id="adr" rows="3" maxlength="200" autocomplete="street-address"></textarea><label for="note">Nachricht (freiwillig)</label><textarea id="note" rows="2" maxlength="300"></textarea>
+<label>Dein Bestelltext</label><div id="out"></div><button class="btn" id="send" type="button">Bestellung senden</button> <button class="btn" id="copy" type="button" style="background:#0a130e">Text kopieren</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="viaauto" hidden style="font-size:15px;margin-top:10px">Beim Senden geht dein Text über den Dienst FormSubmit an den Gründer. FormSubmit speichert ihn 30 Tage.</p><p class="n">Die Bestellung geht an <span class="to"></span>. Bezahlt wird nicht hier, der Gründer meldet sich bei dir.</p></div></div></div></section>
+</div>
+<style>
+#shop[hidden],#ersteller[hidden]{display:none}
+#ersteller{color-scheme:light;--g:#0b6b43;--k:#0a130e;--neon:#a6e83a;--hot:#d9202e;--soft:#33463b;background:#fff;color:var(--k);min-height:80vh;
+
+[hidden]{display:none!important}
+h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:30px;margin-bottom:12px}h3{font-size:22px}p{margin:0}
+.band{padding:30px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+button{min-height:44px;padding:0 18px;border:2px solid var(--k);border-radius:99px;background:#fff;color:var(--k);font:600 16px Outfit,sans-serif;cursor:pointer}
+button.go{background:var(--hot);border-color:var(--hot);color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select,textarea{width:100%;min-height:46px;padding:10px 12px;border:2px solid var(--k);border-radius:10px;background:#fff;color:var(--k);font:16px/1.4 Outfit,sans-serif}label{display:block;font-weight:600;margin:12px 0 4px}
+:focus-visible{outline:3px solid var(--neon);outline-offset:2px}
+
+
+
+header{background:var(--k);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) 38%;overflow:hidden}header>div:first-child{padding:26px 16px 26px max(5vw,16px)}h1{font-size:clamp(34px,8vw,60px)}header p{color:#c3d8cb;margin-top:6px}
+#pic{background:url(img/skull.jpg) 50% 30%/cover;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);min-height:170px}
+#stat{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:14px;font-weight:600;color:var(--neon)}
+
+#neu{background:var(--g);color:#fff}#msg{margin-top:12px;font-weight:600;min-height:1.5em}#neu textarea{border-color:#fff}
+
+.c{border-top:2px solid var(--k);padding:16px 0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.c p{color:var(--soft);white-space:pre-line;overflow-wrap:anywhere}.b{display:flex;flex-wrap:wrap;gap:8px;align-content:start}
+.r{display:inline-block;background:var(--neon);color:var(--k);border-radius:99px;padding:2px 12px;font-weight:600;margin:4px 0}.e{color:var(--soft);padding:6px 0 10px}
+#x-mem{background:#eef5f0}
+dialog{border:0;border-radius:16px;padding:22px;width:min(94vw,460px);background:#fff;color:var(--k)}dialog::backdrop{background:#000a}
+
+#mailto{background:var(--k);color:#fff}#mailto a{color:var(--neon);display:inline-block;padding:10px 18px 10px 0;font-weight:600}
+#msg{margin:0;padding:14px max(5vw,16px);background:var(--g);color:#fff}#msg:empty{display:none}
+#tabs{display:flex;flex-wrap:wrap;gap:8px;padding:18px max(5vw,16px) 0;max-width:1240px}#tabs button[aria-pressed=true]{background:var(--k);color:#fff}
+#x-prod .c{grid-template-columns:110px minmax(0,1fr)}#x-prod .shot{align-self:start;margin:0;border-radius:10px}
+header a{color:var(--neon);display:inline-block;padding:10px 16px 10px 0;font-weight:600}
+}
+</style>
+<div id="ersteller">
+<header><div><h1>Ersteller</h1><p>Nur für dich als Gründer.</p><div id="stat"></div><button class="go" id="login" type="button" style="margin-top:14px" hidden>Mit Google anmelden</button><button id="logout" type="button" style="margin-top:14px" hidden>Abmelden</button><div><a href="index.html">Zum Club</a><a href="merch.html">Zum Shop</a></div></div><div id="pic"></div></header>
+<p id="msg" role="status">Daten werden geladen …</p>
+<div id="x-in" hidden>
+<div id="tabs" role="group" aria-label="Bereiche"><button type="button" data-t="req">Anfragen</button><button type="button" data-t="mem">Mitglieder</button><button type="button" data-t="ord">Bestellungen</button><button type="button" data-t="merch">Merch</button><button type="button" data-t="mail" id="t-mail" hidden>E-Mail</button></div>
+<section class="band" data-s="req"><div class="in"><h2>Neue Anfragen</h2><div id="req"></div></div></section>
+<section class="band" id="neu" data-s="req"><div class="in"><h2>Von Hand einfügen</h2><label for="raw">Anfrage oder Bestellung aus einer E-Mail</label><textarea id="raw" rows="5" placeholder="VORTEX Beitrittsanfrage …"></textarea><div style="margin-top:12px"><button class="go" id="add" type="button" disabled>Speichern</button></div></div></section>
+<section class="band" id="x-mem" data-s="mem"><div class="in"><h2>Mitglieder</h2><label for="q">Suchen</label><input id="q" type="search" placeholder="Name, Ort oder Nummer"><div id="x-list" style="margin-top:16px"></div></div></section>
+<section class="band" data-s="ord"><div class="in"><h2>Bestellungen</h2><div id="ord"></div></div></section>
+<section class="band" data-s="merch"><div class="in"><h2>Merch bearbeiten</h2><button class="go" id="newp" type="button">Produkt hinzufügen</button><p id="emsg" role="status" style="margin:10px 0;font-weight:600"></p><div id="x-prod"></div></div></section>
+<section class="band" data-s="mail"><div class="in"><form id="ef" style="max-width:440px;margin-top:20px"><h3>Empfänger-E-Mail</h3><label for="em">Benachrichtigungen gehen an</label><input id="em" type="email" required maxlength="80" autocomplete="off"><button class="go" id="es" style="margin-top:12px" disabled>E-Mail speichern</button><p id="eg" role="status" style="margin-top:10px"></p></form></div></section>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><form id="frm"><h3 id="dt">Mitglied bearbeiten</h3>
+<label for="f-name">Name</label><input id="f-name" required maxlength="60"><label for="f-mail">E-Mail</label><input id="f-mail" type="email" maxlength="80"><label for="f-street">Straße und Hausnummer</label><input id="f-street" maxlength="80"><label for="f-city">PLZ und Ort</label><input id="f-city" maxlength="80"><label for="f-land">Land</label><input id="f-land" maxlength="40"><label for="f-rapid">Mitglied beim SK Rapid</label><select id="f-rapid"><option value="ja">Ja</option><option value="nein">Nein</option></select><label for="f-since">Dabei seit</label><input id="f-since" type="date" required>
+<div class="b" style="margin-top:18px"><button class="go">Speichern</button><button type="button" id="no">Abbrechen</button></div></form></dialog>
+</div>
+<dialog id="pd" aria-labelledby="pt"><form id="pf"><h3 id="pt">Produkt</h3><label for="p-n">Name</label><input id="p-n" required maxlength="60"><label for="p-t">Beschreibung</label><textarea id="p-t" rows="3" maxlength="300"></textarea><label for="p-p">Preis in Euro</label><input id="p-p" required inputmode="decimal" maxlength="8"><label for="p-s">Größen, mit Komma getrennt (freiwillig)</label><input id="p-s" maxlength="80" placeholder="S, M, L"><label for="p-i">Neues Foto (freiwillig)</label><input id="p-i" type="file" accept="image/*"><p id="pmsg" role="status" style="margin-top:10px"></p><div class="own"><button style="background:var(--hot);border-color:var(--hot);color:#fff" id="psave">Speichern</button><button type="button" id="pno">Abbrechen</button></div></form></dialog>
+<footer><div class="in">VORTEX ist ein unabhängiger Fanclub. Dieser Shop gehört nicht zum SK Rapid.</div></footer>
+<script>
+// Nachrichten an den Gründer: mit config.js (eigene Website) automatisch, sonst über die Mail-App
+window.vx={to:window.VORTEX?.mail||'ghost4ops8@gmail.com',auto:!!window.VORTEX?.auto,base:!!window.VORTEX?.firebase?.apiKey,
+show(){for(const e of document.querySelectorAll('.to'))e.textContent=this.to;for(const e of document.querySelectorAll('.viaauto'))e.hidden=!this.auto;if(this.base)for(const e of document.querySelectorAll('.viaauto'))e.textContent='Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer kann sie lesen.'},
+miss(list,msg){for(const[i,n]of list){const e=document.getElementById(i),bad=!e.value.trim()||!e.validity.valid;if(bad){msg.textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus();return true}}return false},
+async send(sub,text,from,btn,msg,rec){
+ if(!this.auto){const q=encodeURIComponent,box=(t,h)=>{const a=document.createElement('a');a.className='btn';a.style.margin='0 8px 8px 0';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a},cp=(t,v)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='margin:0 8px 8px 0;background:#0a130e';b.textContent=t;b.onclick=async()=>{try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent=t,2000)};return b},p=t=>{const e=document.createElement('span');e.style.cssText='display:block;margin:6px 0 10px';e.textContent=t;return e};
+ msg.replaceChildren(p('Fast fertig! Womit möchtest du die Nachricht schicken?'),box('Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+q(this.to)+'&su='+q(sub)+'&body='+q(text)),box('Andere Mail-App','mailto:'+q(this.to)+'?subject='+q(sub)+'&body='+q(text)),p('Öffnet sich nichts? Kopiere beides und schreib selbst eine E-Mail:'),cp('Adresse kopieren',this.to),cp('Nachricht kopieren',text),p('Deine Nachricht ist erst verschickt, wenn du in der E-Mail auf Senden tippst.'));msg.scrollIntoView({block:'center'});return}
+ btn.disabled=true;msg.textContent='Wird gesendet …';let saved=false,mailed=false;
+ if(this.base)try{const db=await window.claude.use('db');await Promise.race([db.doc(rec.c+'/'+crypto.randomUUID()).set(rec.d),new Promise((_,n)=>setTimeout(n,12000))]);saved=true}catch{}
+ try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(this.to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(saved?{_subject:sub,Nachricht:'Neuer Eintrag. Öffne den Bereich Ersteller, um ihn zu sehen.'}:{_subject:sub,_template:'box',email:from,Nachricht:text})}),d=await r.json();mailed=r.ok&&String(d.success)==='true'}catch{}
+ msg.textContent=saved||mailed?'Danke! Deine Nachricht ist beim Gründer angekommen.':'Das Senden hat nicht geklappt. Kopiere den Text und schick ihn an '+this.to+'.';
+ setTimeout(()=>btn.disabled=false,4000)}};
+vx.show();
+(async()=>{const ok=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),db=await window.claude?.use?.('db');if(!db)return;
+ db.doc('settings/contact').onSnapshot(s=>{const m=s.exists&&s.data().mail;if(ok(m||'')){vx.to=m;vx.show()}},()=>{});})();
+</script>
+<script>{
+// Preise und Größen hier ändern
+const D=[
+{id:'schal',n:'Fanschal „Einebeissen“',t:'Gestrickter HDC-Schal mit Totenkopf in der Mitte und dunkelgrünen Fransen.',p:10,img:'schal-foto.jpg'},
+{id:'sticker',n:'Sticker, 12 × 10 cm',t:'Papiersticker mit dem Einebeissen-Motiv. Preis pro Stück.',p:2,bg:'#d9202e'}];
+const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
+const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
+const art={
+sticker:`<g transform="rotate(-9 200 150)">${logo(66,34,216)}</g><g transform="rotate(7 200 150)">${logo(118,84,232)}</g>`};
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pic=p=>/^\/_blob\/[\w-]+$|^data:image\/jpeg;base64,[\w+/=]+$/.test(p.img||'')?p.img:p.img&&/^[\w.-]+$/.test(p.img)?'img/'+p.img:'';
+const thumb=p=>pic(p)?`<img src="${pic(p)}" alt="${esc(p.n)}">`:art[p.id]?`<svg viewBox="0 0 400 300" aria-hidden="true">${art[p.id]}</svg>`:'<img src="img/design.jpg" alt="Einebeissen-Motiv">';
+let P=D,owner=false,sdb=null,edit=null;
+const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
+$('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p><div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button></div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
+for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];
+$('hint').hidden=!P.some(p=>D.includes(p));
+$('x-prod').innerHTML=P.map(p=>`<div class="c"><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><div><h3>${esc(p.n)}</h3><p>${eur(p.p)}${p.s?.length?', Größen: '+esc(p.s.join(', ')):''}</p><div class="b" style="margin-top:8px"><button type="button" data-edit="${esc(p.id)}">Bearbeiten</button><button type="button" data-del="${esc(p.id)}">Löschen</button></div></div></div>`).join('')||'<p class="e">Noch keine Produkte.</p>'};
+list();
+let cart={};
+const lines=()=>Object.entries(cart).map(([k,q])=>{const[id,s]=k.split('|'),p=P.find(x=>x.id===id);return p&&{k,q,p,name:p.n+(s?', Größe '+s:'')}}).filter(Boolean);
+const text=()=>{const l=lines(),sum=l.reduce((a,x)=>a+x.q*x.p.p,0);return l.length?'Bestellung bei VORTEX\n'+l.map(x=>`${x.q} × ${x.name}: ${eur(x.q*x.p.p)}`).join('\n')+`\nSumme: ${eur(sum)} (ohne Versand)`+($('who').value.trim()?'\nName: '+$('who').value.trim():'')+($('mail').value.trim()?'\nE-Mail: '+$('mail').value.trim():'')+($('adr').value.trim()?'\nLieferadresse: '+$('adr').value.trim().replace(/\s*\n\s*/g,', '):'')+($('note').value.trim()?'\nNachricht: '+$('note').value.trim():''):'Leg zuerst etwas in den Warenkorb.'};
+const save=()=>window.claude?.hot?.snapshot?.(()=>({cart,who:$('who').value,mail:$('mail').value,adr:$('adr').value,note:$('note').value,raw:$('raw').value,size:$('size-shirt')?.value}));
+const show=()=>{const l=lines().map(x=>({...x,h:esc(x.name),k:esc(x.k)}));$('items').innerHTML=l.map(x=>`<div class="li"><span>${x.h}<br>${eur(x.q*x.p.p)}</span><span class="q"><button data-k="${x.k}" data-d="-1" aria-label="${x.h} weniger">−</button><span>${x.q}</span><button data-k="${x.k}" data-d="1" aria-label="${x.h} mehr">+</button></span></div>`).join('')||'<p>Noch leer. Such dir oben etwas aus.</p>';$('tot').textContent=eur(l.reduce((a,x)=>a+x.q*x.p.p,0));$('cnt').textContent=l.reduce((a,x)=>a+x.q,0);$('out').textContent=text();save()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.add){const s=$('size-'+b.dataset.add),k=b.dataset.add+(s?'|'+s.value:'');cart[k]=(cart[k]||0)+1;b.textContent='Hinzugefügt';setTimeout(()=>b.textContent='In den Warenkorb',1200);show()}else if(b.dataset.k){const k=b.dataset.k;cart[k]+=+b.dataset.d;if(cart[k]<1)delete cart[k];show()}});
+document.addEventListener('input',show);
+const okay=()=>{if(!lines().length){$('smsg').textContent='Dein Warenkorb ist leer. Leg oben zuerst etwas hinein.';return false}return!vx.miss([['who','Name'],['mail','Deine E-Mail'],['adr','Lieferadresse']],$('smsg'))};
+$('send').addEventListener('click',()=>okay()&&vx.send('VORTEX Bestellung',text(),$('mail').value.trim(),$('send'),$('smsg'),{c:'orders',d:{text:text().slice(0,2000),sent:new Date().toLocaleDateString('sv'),done:false}}));
+$('copy').addEventListener('click',async()=>{if(!okay())return;try{await navigator.clipboard.writeText(text());$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('out'));$('copy').textContent='Markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
+const start=d=>{cart=d?.cart||{};$('who').value=d?.who||'';$('note').value=d?.note||'';$('raw').value=d?.raw||'';$('mail').value=d?.mail||'';$('adr').value=d?.adr||'';if(d?.size&&$('size-shirt'))$('size-shirt').value=d.size;show()};
+
+const shrink=async f=>{const u=URL.createObjectURL(f);try{const im=new Image();im.src=u;await im.decode();const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c}finally{URL.revokeObjectURL(u)}};
+const photo=async f=>{const c=await shrink(f);let q=.8,d;do{d=c.toDataURL('image/jpeg',q);q-=.15}while(d.length>250000&&q>.2);return d};
+const open=p=>{edit=p;$('pt').textContent=p?'Produkt bearbeiten':'Neues Produkt';$('p-n').value=p?.n||'';$('p-t').value=p?.t||'';$('p-p').value=p?String(p.p).replace('.',','):'';$('p-s').value=(p?.s||[]).join(', ');$('p-i').value='';$('pmsg').textContent='';$('pd').showModal()};
+$('newp').onclick=()=>open(null);$('pno').onclick=()=>$('pd').close();
+$('x-prod').addEventListener('click',async e=>{const b=e.target.closest('[data-edit],[data-del]');if(!b||!owner)return;if(b.dataset.edit)return open(P.find(p=>p.id===b.dataset.edit));
+ if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich löschen?';setTimeout(()=>{delete b.dataset.s;b.textContent='Löschen'},3500);return}
+ const id=b.dataset.del;try{D.some(p=>p.id===id)?await sdb.doc('products/'+id).set({del:true,at:0}):await sdb.doc('products/'+id).delete();$('emsg').textContent='Gelöscht.'}catch{$('emsg').textContent='Löschen hat nicht geklappt.'}});
+$('pf').onsubmit=async e=>{e.preventDefault();const pr=Number($('p-p').value.trim().replace(',','.'));if(!$('p-p').value.trim()||!(pr>=0&&pr<10000))return $('pmsg').textContent='Bitte gib einen gültigen Preis ein, zum Beispiel 19,90.';
+ $('psave').disabled=true;$('pmsg').textContent='Wird gespeichert …';try{const f=$('p-i').files[0],d={n:$('p-n').value.trim(),t:$('p-t').value.trim(),p:Math.round(pr*100)/100,s:$('p-s').value.split(',').map(x=>x.trim().replace(/\|/g,'')).filter(Boolean),img:f?await photo(f):edit?.img||'',bg:edit?.bg||'',at:edit?.at??Date.now()};await sdb.doc('products/'+(edit?.id||crypto.randomUUID())).set(d);$('pd').close();$('emsg').textContent='Gespeichert.'}catch{$('pmsg').textContent='Speichern hat nicht geklappt. Prüfe das Foto und versuch es noch einmal.'}$('psave').disabled=false};
+(async()=>{sdb=await window.claude?.use?.('db');if(!sdb)return;
+ sdb.collection('products').onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])),ok=p=>!p.del&&typeof p.n==='string'&&typeof p.p==='number';
+  P=[...D.map(p=>m.get(p.id)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);list();show()},()=>{});
+ owner=(await(await window.claude.use('user'))?.isOwner())??false;list()})();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}</script>
+<script>{
+const $=i=>document.getElementById(i),RANK=['Strömung','Wirbel','Auge'];
+const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),de=s=>s.split('-').reverse().join('.');
+const years=s=>{const[y,m,d]=s.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<d))a--;return Math.max(0,a)};
+const rank=s=>{const a=years(s),i=Math.min(a,2);return{n:RANK[i],next:i<2?`${RANK[i+1]} ab ${de((+s.slice(0,4)+a+1)+s.slice(4))}`:'Höchster Rang'}};
+const addr=p=>[p.name,p.street,p.city,p.land].filter(Boolean).join('\n');
+let db=null,people=[],orders=[],fresh=false,busy=false,edit=null;
+const say=t=>$('msg').textContent=t;
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const run=async(f,ok)=>{if(busy)return false;busy=true;try{await f();if(ok)say(ok);return true}catch(e){say('Das hat nicht geklappt. Bitte versuch es noch einmal.');return false}finally{busy=false}};
+const btn=(t,f,c)=>{const b=el('button',c,t);b.type='button';b.onclick=()=>f(b);return b};
+const sure=(t,f,w='Wirklich löschen?')=>btn(t,b=>{if(b.dataset.s)return f();b.dataset.s=1;b.textContent=w;setTimeout(()=>{delete b.dataset.s;b.textContent=t},3500)});
+const copy=(t,g)=>btn(t,async b=>{try{await navigator.clipboard.writeText(g());b.textContent='Kopiert';setTimeout(()=>b.textContent=t,1500)}catch{say('Kopieren wurde blockiert. Markiere den Text und kopiere ihn von Hand.')}});
+const num=n=>String(n).padStart(3,'0');
+const card=(l,r)=>{const c=el('div','c'),a=el('div'),b=el('div','b');a.append(...l);b.append(...r);c.append(a,b);return c};
+const fill=(i,a,e)=>$(i).replaceChildren(...(a.length?a:[el('p','e',e)]));
+const draw=()=>{
+ const rq=people.filter(p=>p.status==='neu').sort((a,b)=>a.sent<b.sent?1:-1),me=people.filter(p=>p.status==='mitglied').sort((a,b)=>a.nr-b.nr),q=$('q').value.trim().toLowerCase();
+ $('stat').replaceChildren(el('span','',rq.length+(rq.length===1?' neue Anfrage':' neue Anfragen')),el('span','',me.length+(me.length===1?' Mitglied':' Mitglieder')),el('span','','Karten offen: '+me.filter(p=>!p.card).length));
+ fill('req',rq.map(p=>card([el('h3','',p.name),el('p','',addr({...p,name:''})),el('p','',(p.mail?p.mail+'\n':'')+'Mitglied beim SK Rapid: '+p.rapid+'\nEingetragen am '+de(p.sent))],[btn('Annehmen',()=>run(()=>{const since=iso(new Date()),nr=people.reduce((m,x)=>Math.max(m,x.nr||0),0)+1,b=db.batch();b.update(db.doc('people/'+p.id),{status:'mitglied',since,card:false,nr});b.set(db.doc('status/'+p.id),{s:'ja',since,nr});return b.commit()},p.name+' ist jetzt Mitglied.'),'go'),sure('Ablehnen',()=>run(()=>{const b=db.batch();b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:'nein'});return b.commit()},'Anfrage von '+p.name+' abgelehnt.'),'Wirklich ablehnen?')])),'Keine neuen Anfragen.');
+ const sh=me.filter(p=>!q||[p.name,p.city,num(p.nr)].join(' ').toLowerCase().includes(q));
+ fill('x-list',sh.map(p=>{const r=rank(p.since);return card([el('h3','','Nr. '+num(p.nr)+' '+p.name),el('span','r',r.n),el('p','','Dabei seit '+de(p.since)+'. '+r.next+'\n'+addr({...p,name:''})+(p.mail?'\n'+p.mail:'')+'\nMitglied beim SK Rapid: '+p.rapid)],[btn(p.card?'Karte verschickt':'Karte offen',()=>run(()=>db.doc('people/'+p.id).update({card:!p.card})),p.card?'':'go'),copy('Adresse kopieren',()=>addr(p)),btn('Bearbeiten',()=>{edit=p.id;for(const k of['name','mail','street','city','land','rapid','since'])$('f-'+k).value=p[k]||'';$('dlg').showModal()}),sure('Löschen',()=>run(()=>{const b=db.batch();b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:'weg'});return b.commit()},p.name+' wurde gelöscht.'))])}),q?'Kein Treffer.':'Noch keine Mitglieder.');
+ fill('ord',[...orders].sort((a,b)=>a.done-b.done||(a.sent<b.sent?1:-1)).map(o=>card([el('h3','',o.done?'Erledigt':'Offen'),el('p','',o.text)],[btn(o.done?'Wieder öffnen':'Erledigt',()=>run(()=>db.doc('orders/'+o.id).update({done:!o.done})),o.done?'':'go'),sure('Löschen',()=>run(()=>db.doc('orders/'+o.id).delete(),'Bestellung gelöscht.'))])),'Keine Bestellungen.')};
+const parse=t=>{const g=k=>(t.match(new RegExp('^\\s*'+k+':[ \\t]*(.+)$','mi'))||[])[1]?.trim()||'';return{name:g('Name').slice(0,60),mail:g('E-Mail').slice(0,80),street:g('Straße').slice(0,80),city:g('PLZ und Ort').slice(0,80),land:g('Land').slice(0,40),rapid:/^ja/i.test(g('Mitglied beim SK Rapid'))?'ja':'nein'}};
+$('add').onclick=async()=>{const t=$('raw').value.trim(),id=crypto.randomUUID();if(!t)return say('Füge zuerst eine Nachricht ein.');
+ if(/Bestellung bei VORTEX/i.test(t)){if(await run(()=>db.doc('orders/'+id).set({text:t.slice(0,2000),sent:iso(new Date()),done:false}),'Bestellung gespeichert.'))$('raw').value='';return}
+ const p=parse(t);if(!p.name||!p.street||!p.city)return say('In der Nachricht fehlt Name, Straße oder PLZ und Ort.');
+ if(people.some(x=>x.name.toLowerCase()===p.name.toLowerCase()&&x.street.toLowerCase()===p.street.toLowerCase()))return say(p.name+' ist mit dieser Adresse schon eingetragen.');
+ if(await run(()=>db.doc('people/'+id).set({...p,status:'neu',sent:iso(new Date())}),'Anfrage von '+p.name+' gespeichert.'))$('raw').value=''};
+$('q').oninput=draw;if(window.vxLogin){$('login').onclick=()=>vxLogin().catch(()=>say('Die Anmeldung hat nicht geklappt.'));$('logout').onclick=vxLogout}$('no').onclick=()=>$('dlg').close();
+$('frm').onsubmit=async e=>{e.preventDefault();const d={};for(const k of['name','mail','street','city','land','rapid','since'])d[k]=$('f-'+k).value.trim();if(await run(()=>{const b=db.batch(),p=people.find(x=>x.id===edit);b.update(db.doc('people/'+edit),d);b.set(db.doc('status/'+edit),{s:'ja',since:d.since,nr:p.nr});return b.commit()},'Gespeichert.'))$('dlg').close()};
+draw();
+(async()=>{db=await window.claude?.use?.('db')||null;if(!db)return say(window.VORTEX?'Die Datenbank ist noch nicht eingerichtet. Folge der Anleitung in ANLEITUNG.txt.':'Speichern geht hier nicht. Öffne die Seite auf claude.ai und melde dich mit deinem Konto an.');
+ const me=(await(await window.claude.use('user'))?.isOwner())??false;$('login').hidden=me||!window.vxLogin;$('logout').hidden=!me||!window.vxLogin;if(!me)return say(window.vxLogin?'Melde dich oben mit dem Google-Konto des Erstellers an.':'Nur der Ersteller kann diesen Bereich nutzen.');$('x-in').hidden=false;$('tox').hidden=false;$('t-mail').hidden=!window.VORTEX;
+ const t=setTimeout(()=>say('Die Daten laden nicht. Lade die Seite neu.'),10000);
+ const sub=(c,f)=>db.collection(c).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(c==='people'&&!s.metadata?.fromCache&&!fresh){fresh=true;clearTimeout(t);$('add').disabled=false;say('')}draw()},()=>{clearTimeout(t);say('Kein Zugriff. Nur der Ersteller kann diese Daten sehen.')});
+ db.doc('settings/contact').onSnapshot(d=>{if(document.activeElement!==$('em'))$('em').value=(d.exists&&d.data().mail)||window.VORTEX?.mail||'';$('es').disabled=false},()=>{});
+ $('ef').onsubmit=async e=>{e.preventDefault();const m=$('em').value.trim();try{await db.doc('settings/contact').set({mail:m});$('eg').textContent='Gespeichert. Schick jetzt eine Testanfrage und bestätige die erste E-Mail von FormSubmit.'}catch{$('eg').textContent='Speichern hat nicht geklappt. Bitte versuch es noch einmal.'}};
+ sub('people',a=>people=a);sub('orders',a=>orders=a)})();
+
+const tabs=[...document.querySelectorAll('#tabs button')],tab=n=>{for(const b of tabs)b.setAttribute('aria-pressed',b.dataset.t===n);for(const s of document.querySelectorAll('#x-in [data-s]'))s.hidden=s.dataset.s!==n;if(fresh)say('')};
+for(const b of tabs)b.onclick=()=>tab(b.dataset.t);tab('req');
+const route=()=>{const x=location.hash!=='#merch'&&location.hash!=='#korb';$('shop').hidden=x;$('ersteller').hidden=!x;if(x)scrollTo(0,0);else document.getElementById(location.hash.slice(1))?.scrollIntoView()};
+addEventListener('hashchange',route);route();
+}</script></body></html>

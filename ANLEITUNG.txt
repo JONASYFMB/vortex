@@ -1,0 +1,24 @@
+VORTEX WEBSITE EINRICHTEN
+
+A) Firebase (kostenlose Datenbank von Google)
+1. console.firebase.google.com öffnen und mit ghost4ops8@gmail.com anmelden.
+2. Neues Projekt anlegen, Name zum Beispiel "vortex". Google Analytics kannst du ausschalten.
+3. Firestore Database öffnen, Datenbank erstellen, Standort in Europa und Produktionsmodus wählen.
+4. Dort den Reiter "Regeln" öffnen, alles löschen, den Inhalt von firestore.rules einfügen und veröffentlichen.
+   WICHTIG: Ohne diese Regeln sind die Adressen nicht geschützt oder das Senden klappt nicht.
+5. Authentication öffnen, Anmeldemethode "Google" aktivieren.
+6. Projekteinstellungen öffnen, eine Web-App hinzufügen. Du bekommst apiKey, authDomain, projectId und appId.
+   Diese vier Werte in config.js eintragen. Sie dürfen öffentlich sein, geschützt wird über die Regeln.
+
+B) GitHub
+1. Neues öffentliches Repository "vortex" anlegen.
+2. Den ganzen Inhalt dieses Ordners hochladen, auch img, fonts und lib.
+3. Settings > Pages: Branch "main" auswählen und speichern.
+4. In Firebase unter Authentication > Einstellungen > Autorisierte Domains hinzufügen: jonasyfmb.github.io
+
+C) Testen
+1. ersteller.html öffnen und mit Google anmelden.
+2. Auf der Clubseite eine Testanfrage stellen. Sie muss von allein im Ersteller unter "Anfragen" erscheinen.
+   Annehmen oder ablehnen: Die Antwort muss auf der Clubseite von allein erscheinen.
+3. Die erste E-Mail von FormSubmit bestätigen, damit du Benachrichtigungen bekommst.
+4. ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.

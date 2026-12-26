@@ -1,0 +1,38 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() {
+      return request.auth != null
+        && request.auth.token.email == 'ghost4ops8@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+    function txt(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+
+    // Fans dürfen Anfragen nur anlegen. Lesen, ändern und löschen darf nur der Gründer.
+    match /people/{id} {
+      allow read, update, delete: if owner();
+      allow create: if owner() || (
+        request.resource.data.keys().hasOnly(['name','mail','street','city','land','rapid','status','sent'])
+        && txt(request.resource.data.name, 60) && txt(request.resource.data.mail, 80)
+        && txt(request.resource.data.street, 80) && txt(request.resource.data.city, 80)
+        && txt(request.resource.data.land, 40) && txt(request.resource.data.sent, 10)
+        && request.resource.data.rapid in ['ja','nein']
+        && request.resource.data.status == 'neu');
+    }
+    match /orders/{id} {
+      allow read, update, delete: if owner();
+      allow create: if owner() || (
+        request.resource.data.keys().hasOnly(['text','sent','done'])
+        && txt(request.resource.data.text, 2000) && txt(request.resource.data.sent, 10)
+        && request.resource.data.done == false);
+    }
+    // Antwort auf eine Anfrage, ohne Namen oder Adresse. Lesbar nur mit dem zufälligen Schlüssel, nicht als Liste.
+    match /status/{id} {
+      allow get: if true;
+      allow list, write: if owner();
+    }
+    // Produkte und Empfänger-E-Mail sind öffentlich lesbar
+    match /products/{id} { allow read: if true; allow write: if owner(); }
+    match /settings/{id} { allow read: if true; allow write: if owner(); }
+  }
+}
