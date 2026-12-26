@@ -6,9 +6,9 @@ window.VORTEX={
   auto:true,
   // Diese vier Werte aus Firebase zwischen die Anführungszeichen kopieren
   firebase:{
-    apiKey:'',
-    authDomain:'',
-    projectId:'',
-    appId:''
+    apiKey:'AIzaSyDeLN--PFKR7yCVdV7qJLS0P78d_6qvMY0',
+    authDomain:'vortex-e470f.firebaseapp.com',
+    projectId:'vortex-e470f',
+    appId:'1:524769787444:web:73c4923776ead2d9819461'
   }
 };
