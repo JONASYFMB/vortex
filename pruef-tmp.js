@@ -1,0 +1,11 @@
+const o=document.getElementById('o'),l=t=>{o.textContent+=t+'\n'},t=async(n,f)=>{try{l(n+': '+await f())}catch(e){l(n+' FEHLER '+e.name+': '+e.message)}};
+const K='BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc',S='https://ntfy.sh/v1/webpush';
+document.getElementById('b').onclick=async()=>{l(navigator.userAgent);
+await t('Kanal senden',async()=>{const r=await fetch('https://ntfy.sh/',{method:'POST',keepalive:true,referrerPolicy:'no-referrer',body:JSON.stringify({topic:'vortex-pruefung-'+crypto.randomUUID().slice(0,8),title:'VORTEX',message:'Test',priority:4})});return r.status+' '+(await r.text()).slice(0,150)});
+await t('Anmeldung mit falscher Adresse',async()=>{const r=await fetch(S,{method:'POST',referrerPolicy:'no-referrer',body:JSON.stringify({endpoint:'https://example.com/x',auth:'x',p256dh:'x',topics:['vortex-pruefung']})});return r.status+' '+await r.text()});
+await t('Dasselbe mit Herkunft',async()=>{const r=await fetch(S,{method:'POST',body:JSON.stringify({endpoint:'https://example.com/x',auth:'x',p256dh:'x',topics:['vortex-pruefung']})});return r.status+' '+await r.text()});
+await t('Service Worker',async()=>{const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return r.scope});
+await t('Erlaubnis',()=>Notification.requestPermission());
+await t('Push',async()=>{const r=await navigator.serviceWorker.ready,s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(K.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});const h=new URL(s.endpoint).host;window.S1=s;return h});
+if(window.S1)await t('Echte Anmeldung',async()=>{const j=S1.toJSON(),b={endpoint:j.endpoint,auth:j.keys.auth,p256dh:j.keys.p256dh};const r=await fetch(S,{method:'POST',body:JSON.stringify({...b,topics:['vortex-pruefung-x']})}),x=r.status+' '+await r.text(),d=await fetch(S,{method:'DELETE',body:JSON.stringify(b)});await S1.unsubscribe();return x+' / Abmelden '+d.status});
+l('FERTIG')};
