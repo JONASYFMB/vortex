@@ -8,6 +8,7 @@ $('wf').onsubmit=async e=>{e.preventDefault();const v=i=>$(i).value.trim();if($(
  $('wb').disabled=true;$('ws').textContent='Wird gesendet …';
  try{const db=await window.claude.use('db');await Promise.race([db.doc('orders/'+crypto.randomUUID()).set({text:t,sent:d.toLocaleDateString('sv'),done:false}),new Promise((_,n)=>setTimeout(n,15000))])}
  catch{$('wb').disabled=false;$('ws').replaceChildren('Das Senden hat nicht geklappt. Schick deinen Widerruf bitte per E-Mail: ');const a=document.createElement('a');a.href='mailto:'+window.ANGABEN.mail+'?subject='+encodeURIComponent('Widerruf')+'&body='+encodeURIComponent(t);a.textContent='E-Mail öffnen';$('ws').append(a);return}
+ window.vxGlocke?.('p','Neuer Widerruf im Shop');
  // Nur ein Hinweis ohne Daten, damit der Verkäufer rasch nachsieht
  try{fetch('https://formsubmit.co/ajax/'+encodeURIComponent(window.VORTEX.mail),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'VORTEX: neuer Widerruf',Nachricht:'Es gibt einen Widerruf. Öffne im Ersteller die Bestellungen.'})}).catch(()=>{})}catch{}
  fertig=t;$('wf').hidden=true;$('wd').hidden=false;$('wt').textContent=t;$('wd').scrollIntoView({block:'center'})};
