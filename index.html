@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="start.js?v=4"></script><script src="karte.js?v=3"></script>
+<script src="config.js?v=2"></script><script src="start.js?v=5"></script><script src="karte.js?v=4"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}
@@ -42,7 +42,7 @@ h1{font-size:clamp(60px,10vw,100px);line-height:1;color:#fff}
 .ranks svg{width:150px;max-width:100%;display:block;margin-bottom:12px}.ranks p{margin:6px 0 0}
 </style>
 <section class="band" id="club"><div class="in"><h2>Vom Rand bis ins Zentrum</h2>
-<p>Jeder startet als Strömung. Danach steigst du automatisch jedes Jahr einen Rang auf.</p>
+<p>Jeder startet als Strömung. Die höheren Ränge vergibt nur der Gründer.</p>
 <div class="ranks" id="ranks"></div></div></section>
 <style>
 .btn:disabled{opacity:.45;cursor:default}.make{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px;align-items:center}
@@ -83,13 +83,13 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 </style>
 <section class="band" id="einladen"><div class="in"><h2>Hol deine Leute dazu</h2>
 <div id="msg">Hey! Ich bin jetzt bei VORTEX, dem grün-weißen Fanclub von Rapid-Fans für Rapid-Fans. Einebeissen!
-Du startest als Strömung und steigst jedes Jahr einen Rang auf. Komm dazu!</div>
+Du startest als Strömung und kannst dir höhere Ränge verdienen. Komm dazu!</div>
 <button class="btn" id="copy">Text kopieren</button></div></section>
 <footer><div class="in">VORTEX ist ein unabhängiger Fanclub und keine offizielle Seite des SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a></div></footer>
 <script>
 // Nachrichten an den Gründer: mit config.js (eigene Website) automatisch, sonst über die Mail-App
 window.vx={to:window.VORTEX?.mail||'ghost4ops8@gmail.com',auto:!!window.VORTEX?.auto,base:!!window.VORTEX?.firebase?.apiKey,
-show(){for(const e of document.querySelectorAll('.to'))e.textContent=this.to;for(const e of document.querySelectorAll('.viaauto'))e.hidden=!this.auto;if(this.base)for(const e of document.querySelectorAll('.viaauto'))e.textContent='Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer kann sie lesen.'},
+show(){for(const e of document.querySelectorAll('.to'))e.textContent=this.to;for(const e of document.querySelectorAll('.viaauto'))e.hidden=!this.auto;if(this.base)for(const e of document.querySelectorAll('.viaauto'))e.textContent='Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer und Mitglieder, die er dafür bestimmt, können sie lesen.'},
 miss(list,msg){for(const[i,n]of list){const e=document.getElementById(i),bad=!e.value.trim()||!e.validity.valid;if(bad){msg.textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus();return true}}return false},
 async send(sub,text,from,btn,msg,rec){
  if(!this.auto){const q=encodeURIComponent,box=(t,h)=>{const a=document.createElement('a');a.className='btn';a.style.margin='0 8px 8px 0';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a},cp=(t,v)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='margin:0 8px 8px 0;background:#0a130e';b.textContent=t;b.onclick=async()=>{try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent=t,2000)};return b},p=t=>{const e=document.createElement('span');e.style.cssText='display:block;margin:6px 0 10px';e.textContent=t;return e};
@@ -111,7 +111,7 @@ vx.show();
 <script>{
 const $=i=>document.getElementById(i);
 const star=x=>`<path transform="translate(${x} 34)" d="M0-28L8-9 28-8 12 5 18 25 0 14-18 25-12 5-28-8-8-9Z" fill="#f2b91d" stroke="#0a130e" stroke-width="4" stroke-linejoin="round"/>`;
-$('ranks').innerHTML=[['Strömung','Dein erstes Jahr: Du bist neu dabei und lernst die Leute kennen.',1],['Wirbel','Nach einem Jahr: Du gehörst fest dazu.',2],['Auge','Nach zwei Jahren: Du hast den höchsten Rang erreicht.',3]].map(([n,t,k])=>`<div><svg viewBox="0 0 200 68" aria-hidden="true">${[34,98,162].slice(0,k).map(star).join('')}</svg><h3>${n}</h3><p>${t}</p></div>`).join('');
+$('ranks').innerHTML=[['Strömung','Hier startet jeder. Du bist dabei und lernst die Leute kennen.',1],['Wirbel','Du gehörst fest dazu und darfst neue Mitglieder annehmen.',2],['Auge','Der höchste Rang: Du nimmst Mitglieder an und betreust den Shop.',3]].map(([n,t,k])=>`<div><svg viewBox="0 0 200 68" aria-hidden="true">${[34,98,162].slice(0,k).map(star).join('')}</svg><h3>${n}</h3><p>${t}</p></div>`).join('');
 const show=()=>{$('cn').textContent=$('nick').value.trim()||'Dein Name';const m=document.querySelector('[name=mem]:checked')?.value,v=i=>$(i).value.trim(),need=['nick','mail'].every(v)&&$('mail').validity.valid&&m;$('cr').textContent='Strömung'+(m==='ja'?', Rapid-Mitglied':'');$('asktext').textContent=need?'VORTEX Beitrittsanfrage\nName: '+v('nick')+'\nE-Mail: '+v('mail')+'\nMitglied beim SK Rapid: '+m:'Fülle zuerst alle Felder richtig aus.';const[c,t]=document.querySelector('[name=col]:checked').value.split(',');$('card').style.setProperty('--c',c);$('card').style.setProperty('--t',t)};
 for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
 const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return false;if(!document.querySelector('[name=mem]:checked')){$('smsg').textContent='Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.';$('mem-ja').focus();return false}return!vx.miss([['mail','Deine E-Mail']],$('smsg'))};
@@ -119,11 +119,11 @@ const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return fals
 const KEY='vortex-anfrage',RK=['Strömung','Wirbel','Auge'];let req=null,stop=null;
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
 const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
-const lvl=d=>{const[y,m,t]=d.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<t))a--;return RK[Math.max(0,Math.min(2,a))]};
+const lvl=d=>RK[Math.max(1,Math.min(3,d.r||1))-1];
 const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true;$('echt').hidden=true;$('card').hidden=false};
 const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=mem][value='+(req.rapid==='ja'?'ja':'nein')+']');c.checked=true;for(const e of document.querySelectorAll('[name=col]'))if(e.value===req.col)e.checked=true;show();
  if(!d)return view('Anfrage gestellt',req.mail?'Deine Anfrage ist beim Gründer. Er meldet sich per E-Mail bei dir.':'Deine Anfrage ist beim Gründer. Sobald er entschieden hat, steht die Antwort hier. Öffne die Seite dafür wieder auf diesem Gerät.');
- if(d.s==='ja'){$('cr').textContent=lvl(d.since)+', Nr. '+String(d.nr).padStart(3,'0');view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d.since)+'.');$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
+ if(d.s==='ja'){$('cr').textContent=lvl(d)+', Nr. '+String(d.nr).padStart(3,'0');view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d)+'.'+(d.r>=2?' Du darfst jetzt '+(d.r>=3?'Mitglieder annehmen und den Shop bearbeiten':'neue Mitglieder annehmen')+'. Öffne dafür unten auf der Seite „Ersteller“ und melde dich mit der E-Mail an, mit der du Mitglied geworden bist.':''));$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since,r:d.r}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
  if(d.s==='nein')return view('Anfrage abgelehnt','Der Gründer hat deine Anfrage leider nicht angenommen.',true);
  view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr.',true)};
 const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
