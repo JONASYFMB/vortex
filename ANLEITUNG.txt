@@ -14,7 +14,8 @@ VORTEX WEBSITE: AKTUALISIERUNG
    WICHTIG: Bis die neuen Regeln veröffentlicht sind, funktioniert das Mitgliederformular nicht.
 
 4. TESTEN
-   - Testanfrage "14 bis 17" stellen und im Ersteller annehmen.
-   - Testanfrage "Unter 14" stellen: "Annehmen" darf erst nach der Zustimmung der Eltern erscheinen.
+   - Testanfrage stellen und im Ersteller annehmen.
+   - Kinder unter 14: Ein Elternteil muss per E-Mail zustimmen, dann trägst du sie mit
+     "Altes Mitglied eintragen" selbst ein.
    - "Meine Daten löschen" antippen: Die Löschanfrage muss im Ersteller erscheinen.
    - ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.

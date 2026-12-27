@@ -70,7 +70,7 @@ const $=i=>document.getElementById(i),RANK=['','Chef','Manager'];
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),de=s=>s.split('-').reverse().join('.');
 const sterne=p=>Math.max(1,Math.min(3,p.stufe||1)),KANN=['keine Rechte','darf Mitglieder annehmen','darf Mitglieder annehmen und den Shop bearbeiten'];let chef=false;
 const addr=p=>[p.name,p.street,p.city,p.land].filter(x=>x&&x!=='-').join('\n');
-const ALTER={u14:'unter 14',u18:'14 bis 17',ab18:'18 oder älter'},RAPID=x=>x==='ka'?'keine Angabe':x;
+const ALTER={u14:'unter 14',u18:'mindestens 14',ab18:'18 oder älter'},RAPID=x=>x==='ka'?'keine Angabe':x;
 let db=null,people=[],orders=[],loe=[],fresh=false,busy=false,edit=null;
 const say=t=>$('msg').textContent=t;
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};

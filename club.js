@@ -3,16 +3,12 @@
 const $=i=>document.getElementById(i);
 // Vorschau der echten Karte, erst zeichnen, wenn kurz nicht getippt wurde
 let warte=0,letzter=null;const vorschau=()=>{const n=$('nick').value.trim()||'Dein Name';if(n===letzter)return;clearTimeout(warte);warte=setTimeout(()=>{letzter=n;vxKarte.zeigen($('card'),{name:n,r:1}).catch(()=>{letzter=null})},letzter===null?0:500)};
-const VERSION='2026-12-27',alter=()=>document.querySelector('[name=alter]:checked')?.value||'';
-const show=()=>{vorschau();const kind=alter()==='u14';$('eltern').hidden=!kind;$('ds-t').textContent=kind?'Ich bin erziehungsberechtigt und stimme zu, dass VORTEX die Angaben meines Kindes und meine Kontaktdaten für die Mitgliedschaft speichert und verwendet. Ich kann das jederzeit widerrufen.':'Ich stimme zu, dass VORTEX meine Angaben für die Mitgliedschaft speichert und verwendet. Ich kann das jederzeit widerrufen.'};
+const VERSION='2026-12-27',show=vorschau;
 const miss=(i,n)=>{const e=$(i),bad=!e.value.trim()||!e.validity.valid;if(bad){$('smsg').textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus()}return bad};
 for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
-for(const e of document.querySelectorAll('[name=alter]'))e.addEventListener('change',()=>{$('ds').checked=false});
 const halt=(t,i)=>{$('smsg').textContent=t;$(i).focus();return false};
 const okay=()=>{if(miss('nick','Vor- und Nachname'))return false;if(!document.querySelector('[name=mem]:checked'))return halt('Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.','mem-ja');
- if(!alter())return halt('Bitte wähle noch aus, wie alt du bist.','a-u14');if(miss('mail','Deine E-Mail'))return false;
- if(alter()==='u14'){if(miss('en','Name des Elternteils')||miss('em','E-Mail des Elternteils'))return false;if($('em').value.trim().toLowerCase()===$('mail').value.trim().toLowerCase())return halt('Bitte gib beim Elternteil eine andere E-Mail an als deine eigene.','em')}
- return $('ds').checked||halt(alter()==='u14'?'Ohne Zustimmung eines Elternteils geht es nicht. Setzt bitte gemeinsam den Haken.':'Ohne deine Zustimmung dürfen wir nichts speichern. Setz bitte den Haken.','ds')};
+ return !miss('mail','Deine E-Mail')&&($('ds').checked||halt('Setz bitte den Haken. Ohne deine Zustimmung dürfen wir nichts speichern.','ds'))};
 // Stand der Anfrage: der zufällige Schlüssel bleibt auf dem Gerät des Fans, nur damit sieht er seine Antwort
 const KEY='vortex-anfrage',RK=['','Chef','Manager'];let req=null,stop=null;
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
@@ -29,12 +25,13 @@ const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=m
 const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
 $('again').onclick=()=>{if(stop)stop();stop=null;keep(null);$('st').hidden=true;$('fcol').hidden=false;$('smsg').textContent='';show()};
 $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay())return;$('send').disabled=true;$('smsg').textContent='Wird gesendet …';
- const v=i=>$(i).value.trim(),id=crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value,kind=alter()==='u14';
+ const v=i=>$(i).value.trim(),id=crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value;
  // ds hält fest, welchem Stand der Datenschutzerklärung zugestimmt wurde (Nachweis nach Art. 7 DSGVO)
- const d={name:v('nick'),mail:v('mail'),rapid,alter:alter(),ds:VERSION,status:'neu',sent:new Date().toLocaleDateString('sv'),...(kind?{en:v('en'),em:v('em')}:{})};
+ // alter 'u18' heißt: hat bestätigt, mindestens 14 zu sein (der Wert ist in den Firebase-Regeln fest)
+ const d={name:v('nick'),mail:v('mail'),rapid,alter:'u18',ds:VERSION,status:'neu',sent:new Date().toLocaleDateString('sv')};
  let ok=true;if(!$('web').value)try{const db=await window.claude.use('db');await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(n,15000))])}catch{ok=false}
  $('send').disabled=false;if(!ok)return $('smsg').textContent='Das hat nicht geklappt. Prüfe dein Internet und versuch es noch einmal.';
- keep({id,name:d.name,rapid});$('smsg').textContent='';for(const i of['mail','en','em'])$(i).value='';$('ds').checked=false;watch()});
+ keep({id,name:d.name,rapid});$('smsg').textContent='';$('mail').value='';$('ds').checked=false;watch()});
 // Löschung anfragen: Der Gründer sieht die Anfrage sofort im Ersteller
 $('weg').onclick=async()=>{const b=$('weg');if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.s;b.textContent='Meine Daten löschen'},4000);return}
  b.disabled=true;try{const db=await window.claude.use('db');await Promise.race([db.doc('loesch/'+req.id).set({sent:new Date().toLocaleDateString('sv')}),new Promise((_,n)=>setTimeout(n,15000))]);keep({...req,weg:true});b.hidden=true;$('weg-t').textContent='Deine Löschung ist angefragt. Der Gründer löscht deine Daten so schnell wie möglich, spätestens in einem Monat.'}catch{$('weg-t').textContent='Das hat nicht geklappt. Versuch es noch einmal oder schreib an ghost4ops8@gmail.com.'}b.disabled=false};
