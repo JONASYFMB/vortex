@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="start.js?v=3"></script>
+<script src="config.js?v=2"></script><script src="start.js?v=4"></script><script src="karte.js?v=1"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}
@@ -56,8 +56,8 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 #cn{margin-top:auto;font:400 clamp(17px,4.4vw,24px)/1.15 Knewave,Impact,sans-serif;overflow-wrap:anywhere;position:relative}
 .hint{color:var(--soft);font-size:15px;margin-top:26px}
 </style>
-<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#again[hidden]{display:none}</style><div class="make">
-<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button></div>
+<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#again[hidden]{display:none}</style><div class="make">
+<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><button class="btn" id="st-k" type="button" hidden>Meine Karte als PDF</button><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button></div>
 <div id="fcol"><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
 <fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label></fieldset>
 <label for="mail">Deine E-Mail</label><input type="email" id="mail" maxlength="80" autocomplete="email">
@@ -123,10 +123,10 @@ const KEY='vortex-anfrage',RK=['Strömung','Wirbel','Auge'];let req=null,stop=nu
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
 const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
 const lvl=d=>{const[y,m,t]=d.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<t))a--;return RK[Math.max(0,Math.min(2,a))]};
-const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again};
+const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true};
 const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=mem][value='+(req.rapid==='ja'?'ja':'nein')+']');c.checked=true;for(const e of document.querySelectorAll('[name=col]'))if(e.value===req.col)e.checked=true;show();
  if(!d)return view('Anfrage gestellt',req.mail?'Deine Anfrage ist beim Gründer. Er meldet sich per E-Mail bei dir.':'Deine Anfrage ist beim Gründer. Sobald er entschieden hat, steht die Antwort hier. Öffne die Seite dafür wieder auf diesem Gerät.');
- if(d.s==='ja'){$('cr').textContent=lvl(d.since)+', Nr. '+String(d.nr).padStart(3,'0');return view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d.since)+'. Deine Karte kommt per Post.')}
+ if(d.s==='ja'){$('cr').textContent=lvl(d.since)+', Nr. '+String(d.nr).padStart(3,'0');view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d.since)+'.');$('st-k').hidden=false;$('st-k').onclick=async()=>{$('st-k').disabled=true;try{(await vxKarte.pdf({name:req.name,nr:d.nr,since:d.since})).save(vxKarte.datei)}catch{$('st-p').textContent='Die Karte konnte nicht erstellt werden. Lade die Seite neu.'}$('st-k').disabled=false};return}
  if(d.s==='nein')return view('Anfrage abgelehnt','Der Gründer hat deine Anfrage leider nicht angenommen.',true);
  view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr.',true)};
 const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};

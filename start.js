@@ -12,6 +12,7 @@ window.vxLogin={mail:c.gruender,
  async anmelden(p){await ready;await firebase.auth().signInWithEmailAndPassword(c.gruender,p);location.reload()},
  async anlegen(p){await ready;const x=await firebase.auth().createUserWithEmailAndPassword(c.gruender,p);await x.user.sendEmailVerification()},
  async neu(){await ready;await firebase.auth().sendPasswordResetEmail(c.gruender)},
+ async token(){return firebase.auth().currentUser.getIdToken()},
  async nochmal(){await firebase.auth().currentUser.sendEmailVerification()},
  async pruefen(){const u=firebase.auth().currentUser;if(!u)return false;await u.reload();if(!firebase.auth().currentUser.emailVerified)return false;await firebase.auth().currentUser.getIdToken(true);return true},
  async offen(){await ready;const u=firebase.auth().currentUser;return!!u&&!u.emailVerified}};
