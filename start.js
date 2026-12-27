@@ -12,6 +12,8 @@ window.claude={use:async n=>{try{await ready}catch{return null}return n==='db'?f
 // Anmeldung für Gründer und Team. Ohne bestätigte E-Mail und Eintrag im Team geben die Regeln nichts frei.
 window.vxLogin={gruender:c.gruender.toLowerCase(),get mail(){try{return firebase.auth().currentUser?.email||''}catch{return''}},
  async anmelden(m,p){await ready;await firebase.auth().signInWithEmailAndPassword(m,p);location.reload()},
+ // Passwort prüfen, ohne die Seite neu zu laden
+ async stimmt(m,p){await ready;await firebase.auth().signInWithEmailAndPassword(m,p)},
  async anlegen(m,p){await ready;const x=await firebase.auth().createUserWithEmailAndPassword(m,p);await x.user.sendEmailVerification()},
  async neu(m){await ready;await firebase.auth().sendPasswordResetEmail(m)},
  async token(){return firebase.auth().currentUser.getIdToken()},
