@@ -8,7 +8,7 @@
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
 <meta name="robots" content="noindex">
-<script src="config.js?v=2"></script><script src="finger.js?v=1"></script><script src="start.js?v=6"></script><script src="karte.js?v=6"></script>
+<script src="config.js?v=2"></script><script src="finger.js?v=1"></script><script src="start.js?v=6"></script><script src="karte.js?v=7"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -169,7 +169,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();const pr=Number($('p-p').value.tri
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
 }</script>
 <script>{
-const $=i=>document.getElementById(i),RANK=['Strömung','Wirbel','Auge'];
+const $=i=>document.getElementById(i),RANK=['','Chef','Manager'];
 const pad=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),de=s=>s.split('-').reverse().join('.');
 const sterne=p=>Math.max(1,Math.min(3,p.stufe||1)),KANN=['keine Rechte','darf Mitglieder annehmen','darf Mitglieder annehmen und den Shop bearbeiten'];let chef=false;
 const addr=p=>[p.name,p.street,p.city,p.land].filter(x=>x&&x!=='-').join('\n');
@@ -196,7 +196,7 @@ const rechte=(b,alt,neu)=>{const a=alt&&sterne(alt)>1?klein(alt.mail):'',n=neu&&
  if(n){if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(n))throw{vx:'Für 2 oder 3 Sterne braucht '+neu.name+' eine E-Mail. Trag sie unter „Bearbeiten“ ein.'};if(n===window.vxLogin?.gruender)throw{vx:'Das ist deine eigene E-Mail. Du hast schon alle Rechte.'};if(people.some(x=>x.id!==neu.id&&x.status==='mitglied'&&sterne(x)>1&&klein(x.mail)===n))throw{vx:'Diese E-Mail hat schon ein anderes Mitglied mit Rechten.'};b.set(db.doc('team/'+n),{r:sterne(neu),name:neu.name})}
  if(a&&a!==n)b.delete(db.doc('team/'+a))};
 const rang=(p,k)=>run(()=>{const b=db.batch(),n={...p,stufe:k};rechte(b,p,n);b.update(db.doc('people/'+p.id),{stufe:k});b.set(db.doc('status/'+p.id),karte(n));return b.commit()},p.name+' hat jetzt '+k+(k===1?' Stern':' Sterne')+': '+KANN[k-1]+'.');
-const wahl=p=>{const l=el('label','','Rang (nur du kannst ihn ändern)'),s=el('select');RANK.forEach((n,i)=>{const o=el('option','','★'.repeat(i+1)+' '+n+': '+['keine Rechte','Mitglieder','Mitglieder, Shop'][i]);o.value=i+1;s.append(o)});s.value=sterne(p);s.onchange=async()=>{if(!await rang(p,+s.value))s.value=sterne(p)};l.append(s);l.style.width='100%';return l};
+const wahl=p=>{const l=el('label','','Rang (nur du kannst ihn ändern)'),s=el('select');RANK.forEach((n,i)=>{const o=el('option','','★'.repeat(i+1)+' '+(n?n+': ':'')+['keine Rechte','Mitglieder','Mitglieder, Shop'][i]);o.value=i+1;s.append(o)});s.value=sterne(p);s.onchange=async()=>{if(!await rang(p,+s.value))s.value=sterne(p)};l.append(s);l.style.width='100%';return l};
 const card=(l,r)=>{const c=el('div','c'),a=el('div'),b=el('div','b');a.append(...l);b.append(...r);c.append(a,b);return c};
 const fill=(i,a,e)=>$(i).replaceChildren(...(a.length?a:[el('p','e',e)]));
 const draw=()=>{
@@ -204,7 +204,7 @@ const draw=()=>{
  $('stat').replaceChildren(...[el('span','',rq.length+(rq.length===1?' neue Anfrage':' neue Anfragen')),el('span','',me.length+(me.length===1?' Mitglied':' Mitglieder'))].slice(0,chef?2:1));
  fill('req',rq.map(p=>card([el('h3','',p.name),el('p','',addr({...p,name:''})),el('p','',(p.mail?p.mail+'\n':'')+'Mitglied beim SK Rapid: '+p.rapid+'\nEingetragen am '+de(p.sent))],[btn('Annehmen',()=>annehmen(p),'go'),...(chef?[sure('Ablehnen',()=>run(()=>{const b=db.batch();b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:'nein'});return b.commit()},'Anfrage von '+p.name+' abgelehnt.'),'Wirklich ablehnen?')]:[])])),'Keine neuen Anfragen.');
  const sh=me.filter(p=>!q||[p.name,p.city,num(p.nr)].join(' ').toLowerCase().includes(q));
- fill('x-list',sh.map(p=>{const D=el('details','m'),S=el('summary','',p.name);D.append(S);D.open=offen.has(p.id);D.ontoggle=()=>{D.open?offen.add(p.id):offen.delete(p.id);if(D.open)vxKarte.laden().catch(()=>{})};D.append(card([el('span','r','Nr. '+num(p.nr)+', '+'★'.repeat(sterne(p))+' '+RANK[sterne(p)-1]),el('p','','Dabei seit '+de(p.since)+'\n'+addr({...p,name:''})+(p.mail?'\n'+p.mail:'')+'\nMitglied beim SK Rapid: '+p.rapid),wahl(p)],[btn('Karten-Link teilen',()=>teilen(p.id,p.name),'go'),btn('Karte ansehen',()=>window.open(klink(p.id),'_blank')),btn('Bearbeiten',()=>{edit=p.id;$('dt').textContent='Mitglied bearbeiten';for(const k of['name','mail','rapid','since'])$('f-'+k).value=p[k]||'';$('dlg').showModal()}),sure('Löschen',()=>run(()=>{const b=db.batch();rechte(b,p,null);b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:'weg'});return b.commit()},p.name+' wurde gelöscht.'))]));return D}),q?'Kein Treffer.':'Noch keine Mitglieder.');
+ fill('x-list',sh.map(p=>{const D=el('details','m'),S=el('summary','',p.name);D.append(S);D.open=offen.has(p.id);D.ontoggle=()=>{D.open?offen.add(p.id):offen.delete(p.id);if(D.open)vxKarte.laden().catch(()=>{})};D.append(card([el('span','r','Nr. '+num(p.nr)+', '+('★'.repeat(sterne(p))+' '+RANK[sterne(p)-1]).trim()),el('p','','Dabei seit '+de(p.since)+'\n'+addr({...p,name:''})+(p.mail?'\n'+p.mail:'')+'\nMitglied beim SK Rapid: '+p.rapid),wahl(p)],[btn('Karten-Link teilen',()=>teilen(p.id,p.name),'go'),btn('Karte ansehen',()=>window.open(klink(p.id),'_blank')),btn('Bearbeiten',()=>{edit=p.id;$('dt').textContent='Mitglied bearbeiten';for(const k of['name','mail','rapid','since'])$('f-'+k).value=p[k]||'';$('dlg').showModal()}),sure('Löschen',()=>run(()=>{const b=db.batch();rechte(b,p,null);b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:'weg'});return b.commit()},p.name+' wurde gelöscht.'))]));return D}),q?'Kein Treffer.':'Noch keine Mitglieder.');
  fill('ord',[...orders].sort((a,b)=>a.done-b.done||(a.sent<b.sent?1:-1)).map(o=>card([el('h3','',o.done?'Erledigt':'Offen'),el('span','r',o.paid?'Bezahlt':'Noch nicht bezahlt'),el('p','',o.text)],[btn(o.paid?'Doch nicht bezahlt':'Geld ist da',()=>run(()=>db.doc('orders/'+o.id).update({paid:!o.paid}))),btn(o.done?'Wieder öffnen':'Erledigt',()=>run(()=>db.doc('orders/'+o.id).update({done:!o.done})),o.done?'':'go'),sure('Löschen',()=>run(()=>db.doc('orders/'+o.id).delete(),'Bestellung gelöscht.'))])),'Keine Bestellungen.')};
 const parse=t=>{const g=k=>(t.match(new RegExp('^\\s*'+k+':[ \\t]*(.+)$','mi'))||[])[1]?.trim()||'';return{name:g('Name').slice(0,60),mail:g('E-Mail').slice(0,80),street:g('Straße').slice(0,80),city:g('PLZ und Ort').slice(0,80),land:g('Land').slice(0,40),rapid:/^ja/i.test(g('Mitglied beim SK Rapid'))?'ja':'nein'}};
 $('add').onclick=async()=>{const t=$('raw').value.trim(),id=crypto.randomUUID();if(!t)return say('Füge zuerst eine Nachricht ein.');

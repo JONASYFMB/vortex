@@ -1,6 +1,6 @@
 // Mitgliedskarte als Bild und PDF, 85,6 x 54 mm, Vorder- und Rückseite
 window.vxKarte=(()=>{
-const RANK=['Strömung','Wirbel','Auge'];
+const RANK=['','Chef','Manager'];
 const rang=r=>RANK[Math.max(1,Math.min(3,r||1))-1];
 let bereit=null;
 const laden=()=>bereit??=(async()=>{const im=new Image(),lo=new Image();im.src='img/skull.jpg';lo.src='img/design.jpg';await Promise.all([im.decode(),lo.decode(),document.fonts.load('40px Knewave'),document.fonts.load('30px Outfit'),document.fonts.load('600 30px Outfit')]);return{im,lo}})().catch(e=>{bereit=null;throw e});
@@ -19,7 +19,7 @@ const bild=async({name,nr,since,boss,r:stern})=>{const{im,lo}=await laden(),v=ne
  const max=35*k,teile=name.trim().split(/\s+/);let z=[],g=84;
  for(;g>=30;g-=4){x.font=g+'px Knewave';z=[];for(const w of teile){const l=z.length&&z[z.length-1]+' '+w;if(l&&x.measureText(l).width<=max)z[z.length-1]=l;else z.push(w)}if(z.length<=2&&z.every(l=>x.measureText(l).width<=max))break}
  x.fillStyle='#fff';z.slice(0,3).forEach((l,i)=>x.fillText(l,5*k,36*k-(Math.min(z.length,3)-1-i)*g*1.1,max));
- x.font='600 46px Outfit';if(boss){x.fillStyle=gold;x.font='100px Knewave';x.fillText('BOSS',5*k,42.8*k)}else{x.fillText('Rang: '+rang(stern),5*k,41.5*k);x.fillText('Nr. '+(nr?String(nr).padStart(3,'0'):'folgt'),5*k,45.2*k)}x.font='38px Outfit';x.fillStyle='#d5ebe0';x.fillText(boss?'Gründer von VORTEX':since?'Dabei seit '+since.split('-').reverse().join('.'):'',5*k,(boss?46.6:48.6)*k);
+ x.font='600 46px Outfit';if(boss){x.fillStyle=gold;x.font='100px Knewave';x.fillText('BOSS',5*k,42.8*k)}else{const g=rang(stern);if(g)x.fillText('Rang: '+g,5*k,41.5*k);x.fillText('Nr. '+(nr?String(nr).padStart(3,'0'):'folgt'),5*k,(g?45.2:42)*k)}x.font='38px Outfit';x.fillStyle='#d5ebe0';x.fillText(boss?'Gründer von VORTEX':since?'Dabei seit '+since.split('-').reverse().join('.'):'',5*k,(boss?46.6:rang(stern)?48.6:45.6)*k);
  // Rückseite: nur das Logo, so groß wie möglich, ohne die Ränder mit den Ösen
  const r=neu(),y=r.getContext('2d'),o=boss?22:0,b=.94*lo.width,h=b*(H-2*o)/(W-2*o);y.drawImage(lo,.03*lo.width,.977*lo.height-h,b,h,o,o,W-2*o,H-2*o);if(boss){y.strokeStyle=gold;y.lineWidth=22;y.strokeRect(11,11,W-22,H-22)}
  return[v,r]};

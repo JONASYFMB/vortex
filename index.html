@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="start.js?v=6"></script><script src="karte.js?v=6"></script>
+<script src="config.js?v=2"></script><script src="start.js?v=6"></script><script src="karte.js?v=7"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}
@@ -108,14 +108,14 @@ const show=()=>{vorschau();const m=document.querySelector('[name=mem]:checked')?
 for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
 const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return false;if(!document.querySelector('[name=mem]:checked')){$('smsg').textContent='Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.';$('mem-ja').focus();return false}return!vx.miss([['mail','Deine E-Mail']],$('smsg'))};
 // Stand der Anfrage: der zufällige Schlüssel bleibt auf dem Gerät des Fans, nur damit sieht er seine Antwort
-const KEY='vortex-anfrage',RK=['Strömung','Wirbel','Auge'];let req=null,stop=null;
+const KEY='vortex-anfrage',RK=['','Chef','Manager'];let req=null,stop=null;
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
 const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
 const lvl=d=>RK[Math.max(1,Math.min(3,d.r||1))-1];
 const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true;$('echt').hidden=true;$('card').hidden=false};
 const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=mem][value='+(req.rapid==='ja'?'ja':'nein')+']');c.checked=true;show();
  if(!d)return view('Anfrage gestellt',req.mail?'Deine Anfrage ist beim Gründer. Er meldet sich per E-Mail bei dir.':'Deine Anfrage ist beim Gründer. Sobald er entschieden hat, steht die Antwort hier. Öffne die Seite dafür wieder auf diesem Gerät.');
- if(d.s==='ja'){view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d)+'.'+(d.r>=2?' Du darfst jetzt '+(d.r>=3?'Mitglieder annehmen und den Shop bearbeiten':'neue Mitglieder annehmen')+'. Öffne dafür unten auf der Seite „Ersteller“ und melde dich mit der E-Mail an, mit der du Mitglied geworden bist.':''));$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since,r:d.r}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
+ if(d.s==='ja'){view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'!'+(lvl(d)?' Dein Rang: '+lvl(d)+'.':'')+(d.r>=2?' Du darfst jetzt '+(d.r>=3?'Mitglieder annehmen und den Shop bearbeiten':'neue Mitglieder annehmen')+'. Öffne dafür unten auf der Seite „Ersteller“ und melde dich mit der E-Mail an, mit der du Mitglied geworden bist.':''));$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since,r:d.r}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
  if(d.s==='nein')return view('Anfrage abgelehnt','Der Gründer hat deine Anfrage leider nicht angenommen.',true);
  view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr.',true)};
 const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
