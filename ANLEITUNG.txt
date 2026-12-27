@@ -6,7 +6,6 @@ VORTEX WEBSITE: AKTUALISIERUNG
 
 2. DATEIEN AUF GITHUB
    Alle Dateien dieses Pakets in das Repository "vortex" hochladen und vorhandene ersetzen.
-   Die Merch-Seite merch.html ist nicht im Paket, weil sie unverändert bleibt. Nicht löschen!
 
 3. REGELN IN FIREBASE (gleich danach)
    Ersteller > Einstellungen > "1. Regeln kopieren" > "2. Firebase öffnen".
@@ -19,3 +18,10 @@ VORTEX WEBSITE: AKTUALISIERUNG
      "Altes Mitglied eintragen" selbst ein.
    - "Meine Daten löschen" antippen: Die Löschanfrage muss im Ersteller erscheinen.
    - ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.
+
+5. SHOP
+   - Er lässt sich erst öffnen, wenn angaben.js vollständig ist und im Ersteller unter
+     Einstellungen alle Punkte der Liste abgehakt sind. Nur abhaken, was wirklich stimmt.
+   - Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da" (macht den Beleg).
+   - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
+   - Ausgaben und die Tabelle für das Finanzamt stehen unter "Steuer".

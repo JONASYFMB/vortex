@@ -7,9 +7,23 @@ window.ANGABEN={
   ort:'[PLZ UND ORT]',
   mail:'ghost4ops8@gmail.com',
   telefon:'[TELEFONNUMMER]',
-  // Nur wenn vorhanden, sonst leer lassen: ''
-  gewerbe:'[GEWERBE UND GEWERBEBEHÖRDE, FALLS VORHANDEN]',
-  uid:'[UID-NUMMER, FALLS VORHANDEN]',
   // Wer hat das Einebeissen-Motiv gezeichnet oder die Rechte daran?
-  bildrechte:'[URHEBER ODER RECHTEINHABER DES MOTIVS]'
+  bildrechte:'[URHEBER ODER RECHTEINHABER DES MOTIVS]',
+
+  // AB HIER NUR FÜR DEN SHOP. Er bleibt zu, solange bei diesen Feldern etwas in [ ] steht.
+  // Wortlaut des Gewerbes, zum Beispiel 'Handelsgewerbe'. Braucht ihr laut WKO keines: ''
+  gewerbe:'[WORTLAUT DES GEWERBES]',
+  behoerde:'[GEWERBEBEHÖRDE, ZUM BEISPIEL BEZIRKSHAUPTMANNSCHAFT]',
+  kammer:'[WIRTSCHAFTSKAMMER DES BUNDESLANDES]',
+  // Kleinunternehmer brauchen meistens keine UID-Nummer, dann leer lassen
+  uid:'',
+  // Stimmt nur, wenn der Verkäufer Kleinunternehmer ist. Sonst vorher mit dem Finanzamt klären.
+  umsatzsteuer:'Umsatzsteuerbefreit – Kleinunternehmer gem. § 6 Abs. 1 Z 27 UStG',
+  // Wer hat Schal und Sticker hergestellt? Name, Postadresse und E-Mail
+  hersteller:'[HERSTELLER VON SCHAL UND STICKERN: NAME, ADRESSE, E-MAIL]',
+  // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
+  material:'[MATERIAL DES SCHALS IN PROZENT]',
+  lieferzeit:'[LIEFERZEIT, ZUM BEISPIEL 5 WERKTAGE]'
 };
+// Was für den Shop noch fehlt (wird im Ersteller angezeigt)
+window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','material','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
