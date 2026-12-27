@@ -33,17 +33,13 @@ h1{font-size:clamp(60px,10vw,100px);line-height:1;color:#fff}
 .hero p{font-size:20px;margin:12px 0 20px;max-width:42ch}
 </style>
 <header>
-<nav aria-label="Seite"><a href="#club">Der Club</a><a href="#ausweis">Mitglied werden</a><a href="#regeln">Regeln</a><a href="#einladen">Einladen</a><a href="merch.html">Merch</a></nav>
+<nav aria-label="Seite"><a href="#ausweis">Mitglied werden</a><a href="#regeln">Regeln</a><a href="#einladen">Einladen</a><a href="merch.html">Merch</a></nav>
 <div class="top"><img src="img/design.jpg" width="1440" height="1200" alt="Einebeissen-Logo: Totenkopf mit Haube, Schal und grüner Jacke vor grün-weißen Strahlen"><div class="hero"><div><h1>VORTEX</h1><p>Der grün-weiße Fanclub von Rapid-Fans für Rapid-Fans. Werde Mitglied und bring deine Leute mit.</p><a class="btn" href="#ausweis">Mitglied werden</a></div></div></div>
 </header>
 <style>
-#club{background:#fff;color:#0a130e}
 .ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px;margin-top:34px}
 .ranks svg{width:150px;max-width:100%;display:block;margin-bottom:12px}.ranks p{margin:6px 0 0}
 </style>
-<section class="band" id="club"><div class="in"><h2>Vom Rand bis ins Zentrum</h2>
-<p>Jeder startet als Strömung. Die höheren Ränge vergibt nur der Gründer.</p>
-<div class="ranks" id="ranks"></div></div></section>
 <style>
 .btn:disabled{opacity:.45;cursor:default}.make{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px;align-items:center}
 label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
@@ -79,7 +75,7 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 </style>
 <section class="band" id="einladen"><div class="in"><h2>Hol deine Leute dazu</h2>
 <div id="msg">Hey! Ich bin jetzt bei VORTEX, dem grün-weißen Fanclub von Rapid-Fans für Rapid-Fans. Einebeissen!
-Du startest als Strömung und kannst dir höhere Ränge verdienen. Komm dazu!</div>
+Komm dazu!</div>
 <button class="btn" id="copy">Text kopieren</button></div></section>
 <footer><div class="in">VORTEX ist ein unabhängiger Fanclub und keine offizielle Seite des SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a></div></footer>
 <script>
@@ -106,8 +102,6 @@ vx.show();
 </script>
 <script>{
 const $=i=>document.getElementById(i);
-const star=x=>`<path transform="translate(${x} 34)" d="M0-28L8-9 28-8 12 5 18 25 0 14-18 25-12 5-28-8-8-9Z" fill="#f2b91d" stroke="#0a130e" stroke-width="4" stroke-linejoin="round"/>`;
-$('ranks').innerHTML=[['Strömung','Hier startet jeder. Du bist dabei und lernst die Leute kennen.',1],['Wirbel','Du gehörst fest dazu und darfst neue Mitglieder annehmen.',2],['Auge','Der höchste Rang: Du nimmst Mitglieder an und betreust den Shop.',3]].map(([n,t,k])=>`<div><svg viewBox="0 0 200 68" aria-hidden="true">${[34,98,162].slice(0,k).map(star).join('')}</svg><h3>${n}</h3><p>${t}</p></div>`).join('');
 // Vorschau der echten Karte, erst zeichnen, wenn kurz nicht getippt wurde
 let warte=0,letzter=null;const vorschau=()=>{const n=$('nick').value.trim()||'Dein Name';if(n===letzter)return;clearTimeout(warte);warte=setTimeout(()=>{letzter=n;vxKarte.zeigen($('card'),{name:n,r:1}).catch(()=>{letzter=null})},letzter===null?0:500)};
 const show=()=>{vorschau();const m=document.querySelector('[name=mem]:checked')?.value,v=i=>$(i).value.trim(),need=['nick','mail'].every(v)&&$('mail').validity.valid&&m;$('asktext').textContent=need?'VORTEX Beitrittsanfrage\nName: '+v('nick')+'\nE-Mail: '+v('mail')+'\nMitglied beim SK Rapid: '+m:'Fülle zuerst alle Felder richtig aus.';};
