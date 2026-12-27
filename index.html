@@ -1,13 +1,13 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>VORTEX Fanclub</title>
-<meta name="claude:search" content="Startseite des Fanclubs VORTEX für Rapid-Fans auf Deutsch, mit Totenkopf in Haube und Schal, Clubvorstellung, Rängen, Regeln und Einladungstext zum Kopieren. Besucher füllen eine Beitrittsanfrage mit Name, Adresse und Rapid-Mitgliedschaft aus und sehen eine Vorschau ihres Ausweises. Grün-weiße Strahlen und Pinselschrift im Kurven-Stil. Auch: Fanseite, Ultras-Website, Clubseite.">
+<meta name="claude:search" content="Startseite des Fanclubs VORTEX für Rapid-Fans auf Deutsch, mit Totenkopf in Haube und Schal, Clubvorstellung, Rängen, Regeln und Einladungstext zum Kopieren. Besucher füllen eine Beitrittsanfrage mit Name, E-Mail und Rapid-Mitgliedschaft aus und sehen eine Vorschau ihres Ausweises. Grün-weiße Strahlen und Pinselschrift im Kurven-Stil. Auch: Fanseite, Ultras-Website, Clubseite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="start.js?v=4"></script><script src="karte.js?v=1"></script>
+<script src="config.js?v=2"></script><script src="start.js?v=4"></script><script src="karte.js?v=3"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}
@@ -56,17 +56,14 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 #cn{margin-top:auto;font:400 clamp(17px,4.4vw,24px)/1.15 Knewave,Impact,sans-serif;overflow-wrap:anywhere;position:relative}
 .hint{color:var(--soft);font-size:15px;margin-top:26px}
 </style>
-<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#again[hidden]{display:none}</style><div class="make">
-<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><button class="btn" id="st-k" type="button" hidden>Meine Karte als PDF</button><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button></div>
+<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#card[hidden],#echt[hidden],#again[hidden]{display:none}</style><div class="make">
+<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button></div>
 <div id="fcol"><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
 <fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label></fieldset>
 <label for="mail">Deine E-Mail</label><input type="email" id="mail" maxlength="80" autocomplete="email">
-<label for="str">Straße und Hausnummer</label><input type="text" id="str" maxlength="80" autocomplete="street-address">
-<label for="ort">PLZ und Ort</label><input type="text" id="ort" maxlength="80" autocomplete="off">
-<label for="land">Land</label><input type="text" id="land" maxlength="40" autocomplete="country-name" value="Österreich">
-<p style="font-size:15px;margin-bottom:18px">Deine Adresse brauchen wir nur, um dir die Karte zu schicken. Auf dem Ausweis steht sie nicht. Du kannst sie jederzeit löschen lassen. Unter 18? Frag vorher deine Eltern.</p>
+<p style="font-size:15px;margin-bottom:18px">Deine E-Mail brauchen wir nur, falls es Fragen gibt. Du kannst deine Daten jederzeit löschen lassen. Unter 18? Frag vorher deine Eltern.</p>
 <fieldset><legend>Farbe</legend><label><input type="radio" name="col" id="col-a" value="#12804f,#ffffff" checked>Grün</label><label><input type="radio" name="col" id="col-b" value="#a6e83a,#0a130e">Neongrün</label><label><input type="radio" name="col" id="col-c" value="#1d2a23,#ffffff">Schwarz</label></fieldset><p id="asktext" hidden></p><button class="btn" id="send" type="button" style="margin-top:18px">Anfrage stellen</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="viaauto" hidden style="font-size:15px;margin-top:10px">Beim Senden geht dein Text über den Dienst FormSubmit an den Gründer. FormSubmit speichert ihn 30 Tage.</p></div>
-<div><div id="card"><i id="ck"></i><b>VORTEX</b><div id="cn">Dein Name</div><div id="cr"></div></div>
+<div><div id="echt" hidden></div><div id="card"><i id="ck"></i><b>VORTEX</b><div id="cn">Dein Name</div><div id="cr"></div></div>
 <p class="hint">So sieht dein Ausweis aus. Verschickt wird erst etwas, wenn du die Anfrage stellst.</p></div>
 </div></div></section>
 <style>
@@ -115,26 +112,26 @@ vx.show();
 const $=i=>document.getElementById(i);
 const star=x=>`<path transform="translate(${x} 34)" d="M0-28L8-9 28-8 12 5 18 25 0 14-18 25-12 5-28-8-8-9Z" fill="#f2b91d" stroke="#0a130e" stroke-width="4" stroke-linejoin="round"/>`;
 $('ranks').innerHTML=[['Strömung','Dein erstes Jahr: Du bist neu dabei und lernst die Leute kennen.',1],['Wirbel','Nach einem Jahr: Du gehörst fest dazu.',2],['Auge','Nach zwei Jahren: Du hast den höchsten Rang erreicht.',3]].map(([n,t,k])=>`<div><svg viewBox="0 0 200 68" aria-hidden="true">${[34,98,162].slice(0,k).map(star).join('')}</svg><h3>${n}</h3><p>${t}</p></div>`).join('');
-const show=()=>{$('cn').textContent=$('nick').value.trim()||'Dein Name';const m=document.querySelector('[name=mem]:checked')?.value,v=i=>$(i).value.trim(),need=['nick','mail','str','ort','land'].every(v)&&$('mail').validity.valid&&m;$('cr').textContent='Strömung'+(m==='ja'?', Rapid-Mitglied':'');$('asktext').textContent=need?'VORTEX Beitrittsanfrage\nName: '+v('nick')+'\nE-Mail: '+v('mail')+'\nStraße: '+v('str')+'\nPLZ und Ort: '+v('ort')+'\nLand: '+v('land')+'\nMitglied beim SK Rapid: '+m:'Fülle zuerst alle Felder richtig aus.';const[c,t]=document.querySelector('[name=col]:checked').value.split(',');$('card').style.setProperty('--c',c);$('card').style.setProperty('--t',t)};
+const show=()=>{$('cn').textContent=$('nick').value.trim()||'Dein Name';const m=document.querySelector('[name=mem]:checked')?.value,v=i=>$(i).value.trim(),need=['nick','mail'].every(v)&&$('mail').validity.valid&&m;$('cr').textContent='Strömung'+(m==='ja'?', Rapid-Mitglied':'');$('asktext').textContent=need?'VORTEX Beitrittsanfrage\nName: '+v('nick')+'\nE-Mail: '+v('mail')+'\nMitglied beim SK Rapid: '+m:'Fülle zuerst alle Felder richtig aus.';const[c,t]=document.querySelector('[name=col]:checked').value.split(',');$('card').style.setProperty('--c',c);$('card').style.setProperty('--t',t)};
 for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
-const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return false;if(!document.querySelector('[name=mem]:checked')){$('smsg').textContent='Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.';$('mem-ja').focus();return false}return!vx.miss([['mail','Deine E-Mail'],['str','Straße und Hausnummer'],['ort','PLZ und Ort'],['land','Land']],$('smsg'))};
+const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return false;if(!document.querySelector('[name=mem]:checked')){$('smsg').textContent='Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.';$('mem-ja').focus();return false}return!vx.miss([['mail','Deine E-Mail']],$('smsg'))};
 // Stand der Anfrage: der zufällige Schlüssel bleibt auf dem Gerät des Fans, nur damit sieht er seine Antwort
 const KEY='vortex-anfrage',RK=['Strömung','Wirbel','Auge'];let req=null,stop=null;
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
 const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
 const lvl=d=>{const[y,m,t]=d.split('-').map(Number),n=new Date();let a=n.getFullYear()-y;if(n.getMonth()+1<m||(n.getMonth()+1===m&&n.getDate()<t))a--;return RK[Math.max(0,Math.min(2,a))]};
-const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true};
+const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true;$('echt').hidden=true;$('card').hidden=false};
 const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=mem][value='+(req.rapid==='ja'?'ja':'nein')+']');c.checked=true;for(const e of document.querySelectorAll('[name=col]'))if(e.value===req.col)e.checked=true;show();
  if(!d)return view('Anfrage gestellt',req.mail?'Deine Anfrage ist beim Gründer. Er meldet sich per E-Mail bei dir.':'Deine Anfrage ist beim Gründer. Sobald er entschieden hat, steht die Antwort hier. Öffne die Seite dafür wieder auf diesem Gerät.');
- if(d.s==='ja'){$('cr').textContent=lvl(d.since)+', Nr. '+String(d.nr).padStart(3,'0');view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d.since)+'.');$('st-k').hidden=false;$('st-k').onclick=async()=>{$('st-k').disabled=true;try{(await vxKarte.pdf({name:req.name,nr:d.nr,since:d.since})).save(vxKarte.datei)}catch{$('st-p').textContent='Die Karte konnte nicht erstellt werden. Lade die Seite neu.'}$('st-k').disabled=false};return}
+ if(d.s==='ja'){$('cr').textContent=lvl(d.since)+', Nr. '+String(d.nr).padStart(3,'0');view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'! Dein Rang: '+lvl(d.since)+'.');$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
  if(d.s==='nein')return view('Anfrage abgelehnt','Der Gründer hat deine Anfrage leider nicht angenommen.',true);
  view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr.',true)};
 const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
 $('again').onclick=()=>{if(stop)stop();stop=null;keep(null);$('st').hidden=true;$('fcol').hidden=false;$('smsg').textContent='';show()};
 $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay())return;$('send').disabled=true;$('smsg').textContent='Wird gesendet …';
- const v=i=>$(i).value.trim(),id=crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value,res=await vx.request('VORTEX Beitrittsanfrage',$('asktext').textContent,v('mail'),{name:v('nick'),mail:v('mail'),street:v('str'),city:v('ort'),land:v('land'),rapid,status:'neu',sent:new Date().toLocaleDateString('sv')},id);
+ const v=i=>$(i).value.trim(),id=crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value,res=await vx.request('VORTEX Beitrittsanfrage',$('asktext').textContent,v('mail'),{name:v('nick'),mail:v('mail'),street:'-',city:'-',land:'-',rapid,status:'neu',sent:new Date().toLocaleDateString('sv')},id);
  $('send').disabled=false;if(!res)return $('smsg').textContent='Das hat nicht geklappt. Prüfe dein Internet und versuch es noch einmal.';
- keep({id,name:v('nick'),rapid,col:document.querySelector('[name=col]:checked').value,mail:res==='mail'});$('smsg').textContent='';for(const i of['mail','str','ort'])$(i).value='';watch()});
+ keep({id,name:v('nick'),rapid,col:document.querySelector('[name=col]:checked').value,mail:res==='mail'});$('smsg').textContent='';$('mail').value='';watch()});
 watch();
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Text markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
 }</script>
