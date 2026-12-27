@@ -23,6 +23,9 @@ header{position:relative;overflow:hidden;background:var(--bg)}#rays{position:abs
 nav{position:relative;display:flex;flex-wrap:wrap;gap:0 20px;padding:6px max(5vw,16px);background:var(--deep)}nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}nav a[hidden]{display:none}nav a:last-child{margin-left:auto;color:var(--neon);font-weight:600}
 .pic img{display:block;width:100%;height:auto;image-rendering:pixelated}.lead{position:relative;background:var(--deep);padding:26px max(5vw,16px) 34px}h1{font-size:clamp(44px,11vw,92px)}.lead p{font-size:19px;margin:8px 0 18px;max-width:48ch}
 </style>
+<style>/* Shop zu: nur der Hinweis bleibt sichtbar */
+.zu #merch,.zu #korb,.zu nav a[href="#korb"],.zu .lead .btn,.zu .lead p{display:none!important}#zu{display:none;background:#fff;color:#0a130e}.zu #zu{display:block}#zu a{color:#0b5a39;font-weight:600}#vorschau{background:#a6e83a;color:#0a130e;padding:14px max(5vw,16px);font-weight:600;margin:0}#vorschau[hidden]{display:none}</style>
+<p id="vorschau" role="status" hidden>Der Shop ist zu. Das hier siehst nur du als Gründer.</p>
 <header><nav aria-label="Seite"><a href="index.html">Zum Club</a><a href="#korb">Warenkorb (<span id="cnt">0</span>)</a></nav>
 <div class="pic"><img src="img/schal.png" width="1576" height="218" alt="Originalentwurf des Schals: Einebeissen mit Totenkopf in der Mitte"></div>
 <div class="lead"><div class="in"><h1>VORTEX Merch</h1><p>Schal und Sticker mit unserem Einebeissen-Motiv.</p><a class="btn" href="#merch">Merch ansehen</a></div></div></header>
@@ -32,6 +35,7 @@ article{display:flex;flex-direction:column}.shot{border-radius:16px;overflow:hid
 article p{color:#33463b;margin:4px 0 12px}.row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row b{font-size:24px;margin-right:auto}
 .row select{min-height:48px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif;padding:0 10px;color-scheme:light}.eg{font-size:15px;color:#33463b;margin-top:8px}
 </style>
+<section class="band" id="zu"><div class="in"><h2>Der Shop ist geschlossen</h2><p>Im Moment gibt es hier nichts zu kaufen.</p><p style="margin-top:14px"><a href="index.html">Zum Club</a></p></div></section>
 <section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Auf dem echten Schal und auf den Stickern ist auch das Logo des SK Rapid. Auf den Bildern ist es nicht zu sehen. Das ist kein offizielles Merch des SK Rapid.</p><div id="list"></div></div></section>
 <style>
 #korb{background:var(--bg)}#korb[hidden]{display:none}.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px;margin-top:22px}
@@ -109,7 +113,11 @@ $('send').addEventListener('click',async()=>{if($('send').disabled||!okay())retu
 $('copy').addEventListener('click',async()=>{if(!okay())return;try{await navigator.clipboard.writeText(text());$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('out'));$('copy').textContent='Markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
 const start=d=>{cart=d?.cart||{};$('who').value=d?.who||'';$('note').value=d?.note||'';$('mail').value=d?.mail||'';$('adr').value=d?.adr||'';if(d?.size&&$('size-shirt'))$('size-shirt').value=d.size;show()};
 
+document.body.classList.add('zu');
 (async()=>{sdb=await window.claude?.use?.('db');if(!sdb)return;
+ // Offen ist der Shop nur, wenn der Gründer ihn im Ersteller geöffnet hat
+ const boss=(await(await window.claude.use('user'))?.isOwner?.())??false;
+ sdb.doc('settings/shop').onSnapshot(d=>{const offen=d.exists&&d.data().offen===true;document.body.classList.toggle('zu',!offen&&!boss);$('vorschau').hidden=offen||!boss},()=>{});
  sdb.doc('settings/pay').onSnapshot(d=>{const p=d.exists?d.data():{};const n=/^[A-Za-z0-9]{1,20}$/.test(p.paypal||'')?p.paypal:'',i=/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(p.iban||'')&&p.inhaber?p.iban:'';online=p.online===true;pay=!online?{n:'',i:'',v:0}:typeof p.versand==='number'&&p.versand>=0&&(n||i||p.versand)?{n,i,h:p.inhaber||'',v:p.versand,s:p.versandS}:null;if(!online)merk(null);else try{const o=JSON.parse(localStorage.getItem(PK));if(o&&typeof o.sum==='number')box(o)}catch{}list();show()},()=>{});
  sdb.collection('products').onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])),ok=p=>!p.del&&typeof p.n==='string'&&typeof p.p==='number';
   P=[...D.map(p=>m.get(p.id)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);list();show()},()=>{});})();
