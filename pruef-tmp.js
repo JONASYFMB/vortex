@@ -1,11 +1,14 @@
 const o=document.getElementById('o'),l=t=>{o.textContent+=t+'\n'},t=async(n,f)=>{try{l(n+': '+await f())}catch(e){l(n+' FEHLER '+e.name+': '+e.message)}};
-const K='BEMjM0sNxh41x0a6Lz3YaqkJ7AUhZefxsOQgw-at69i0fM1CybVBcj7-QQXf4N_tPCgFnOXdRbQ5jrSrr9Yg9Lc',S='https://ntfy.sh/v1/webpush';
-document.getElementById('b').onclick=async()=>{l(navigator.userAgent);
-await t('Kanal senden',async()=>{const r=await fetch('https://ntfy.sh/',{method:'POST',keepalive:true,referrerPolicy:'no-referrer',body:JSON.stringify({topic:'vortex-pruefung-'+crypto.randomUUID().slice(0,8),title:'VORTEX',message:'Test',priority:4})});return r.status+' '+(await r.text()).slice(0,150)});
-await t('Anmeldung mit falscher Adresse',async()=>{const r=await fetch(S,{method:'POST',referrerPolicy:'no-referrer',body:JSON.stringify({endpoint:'https://example.com/x',auth:'x',p256dh:'x',topics:['vortex-pruefung']})});return r.status+' '+await r.text()});
-await t('Dasselbe mit Herkunft',async()=>{const r=await fetch(S,{method:'POST',body:JSON.stringify({endpoint:'https://example.com/x',auth:'x',p256dh:'x',topics:['vortex-pruefung']})});return r.status+' '+await r.text()});
-await t('Service Worker',async()=>{const r=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;return r.scope});
-await t('Erlaubnis',()=>Notification.requestPermission());
-await t('Push',async()=>{const r=await navigator.serviceWorker.ready,s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(atob(K.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))});const h=new URL(s.endpoint).host;window.S1=s;return h});
-if(window.S1)await t('Echte Anmeldung',async()=>{const j=S1.toJSON(),b={endpoint:j.endpoint,auth:j.keys.auth,p256dh:j.keys.p256dh};const r=await fetch(S,{method:'POST',body:JSON.stringify({...b,topics:['vortex-pruefung-x']})}),x=r.status+' '+await r.text(),d=await fetch(S,{method:'DELETE',body:JSON.stringify(b)});await S1.unsubscribe();return x+' / Abmelden '+d.status});
-l('FERTIG')};
+addEventListener('securitypolicyviolation',e=>l('CSP '+e.violatedDirective+' '+e.blockedURI));
+const T='vortex-pruefung-'+crypto.randomUUID().slice(0,8),f=async(u,x)=>{const r=await fetch(u,x);return r.type+' '+r.status+' '+(await r.text()).slice(0,120)};
+document.getElementById('b').onclick=async()=>{
+await t('1 GET health',()=>f('https://ntfy.sh/v1/health'));
+await t('2 GET poll',()=>f('https://ntfy.sh/'+T+'/json?poll=1'));
+await t('3 GET publish',()=>f('https://ntfy.sh/'+T+'/publish?message=Test'));
+await t('4 POST topic',()=>f('https://ntfy.sh/'+T,{method:'POST',body:'Test'}));
+await t('5 POST no-cors',()=>f('https://ntfy.sh/'+T,{method:'POST',mode:'no-cors',body:'Test nocors'}));
+await t('6 GET health no-cors',()=>f('https://ntfy.sh/v1/health',{mode:'no-cors'}));
+await t('7 Kontrolle GET firestore',()=>f('https://firestore.googleapis.com/v1/projects/vortex-e470f/databases/(default)/documents/settings/shop'));
+await t('8 Kontrolle POST firebase',()=>f('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=x',{method:'POST',body:'{}'}));
+await t('9 Kontrolle POST jsdelivr',()=>f('https://api.github.com/markdown',{method:'POST',body:'{"text":"x"}'}));
+l('Kanal '+T);l('FERTIG')};
