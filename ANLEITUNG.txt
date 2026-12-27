@@ -22,6 +22,7 @@ VORTEX WEBSITE: AKTUALISIERUNG
 5. SHOP
    - Er lässt sich erst öffnen, wenn angaben.js vollständig ist und im Ersteller unter
      Einstellungen alle Punkte der Liste abgehakt sind. Nur abhaken, was wirklich stimmt.
-   - Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da" (macht den Beleg).
+   - Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da",
+     danach "Beleg erstellen".
    - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
    - Ausgaben und die Tabelle für das Finanzamt stehen unter "Steuer".
