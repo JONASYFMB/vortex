@@ -1,0 +1,166 @@
+// VORTEX Benachrichtigungen. Dieses Skript läuft in deinem Google-Konto und schickt Push-Nachrichten an dein Team.
+// Du musst hier nichts ändern.
+const PROJEKT = 'vortex-e470f', API = 'AIzaSyDeLN--PFKR7yCVdV7qJLS0P78d_6qvMY0', GRUENDER = 'ghost4ops8@gmail.com';
+const TEXT = { m: 'Neue Mitgliedsanfrage', p: 'Neue Bestellung oder Widerruf im Shop' };
+const ERLAUBT = /^https:\/\/(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
+
+function doGet() { return antwort({ ok: true }); }
+function doPost(e) {
+  try { return antwort(machen(JSON.parse(e.postData.contents))); }
+  catch (x) { return antwort({ ok: false, f: String(x && x.message || x).slice(0, 200) }); }
+}
+function antwort(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function speicher() { return PropertiesService.getScriptProperties(); }
+
+function machen(d) {
+  // Von der Club-Seite und vom Shop: nur "es gibt etwas Neues", höchstens alle 10 Sekunden
+  if (d.t === 'neu') {
+    if (!TEXT[d.a]) return { ok: false };
+    const c = CacheService.getScriptCache();
+    if (c.get('neu' + d.a)) return { ok: true };
+    c.put('neu' + d.a, '1', 10);
+    senden(d.a, TEXT[d.a]);
+    return { ok: true };
+  }
+  if (d.t === 'key') return { ok: true, k: b64(schluessel().pub) };
+  // Alles andere nur für angemeldete Leute mit Rechten
+  const w = wer(d.token);
+  if (d.t === 'geraet') {
+    const s = d.sub || {}, id = 'g_' + hex(sha(utf(String(s.endpoint)))).slice(0, 40);
+    const arten = (d.arten || []).filter(function (a) { return a === 'm' || (a === 'p' && w.st >= 3); });
+    if (!arten.length) { speicher().deleteProperty(id); return { ok: true }; }
+    if (!ERLAUBT.test(s.endpoint) || un64(s.p256dh).length !== 65 || un64(s.auth).length !== 16) throw Error('Adresse des Browsers ungültig');
+    speicher().setProperty(id, JSON.stringify({ e: s.endpoint, p: s.p256dh, u: s.auth, a: arten, w: w.mail }));
+    return { ok: true };
+  }
+  if (d.t === 'test') {
+    if (!TEXT[d.a] || (d.a === 'p' && w.st < 3)) throw Error('Keine Rechte');
+    return { ok: true, n: senden(d.a, 'Test: ' + TEXT[d.a], String(d.endpoint)) };
+  }
+  // Der Gründer schickt die aktuellen Sterne, damit niemand ohne Rechte weiter Meldungen bekommt
+  if (d.t === 'team' && w.st === 9) {
+    const alle = speicher().getProperties();
+    Object.keys(alle).forEach(function (id) {
+      if (id.indexOf('g_') !== 0) return;
+      const g = JSON.parse(alle[id]);
+      if (g.w === GRUENDER) return;
+      const r = Number((d.team || {})[g.w]) || 0, a = g.a.filter(function (x) { return r >= (x === 'p' ? 3 : 2); });
+      if (!a.length) speicher().deleteProperty(id);
+      else if (a.length !== g.a.length) { g.a = a; speicher().setProperty(id, JSON.stringify(g)); }
+    });
+    return { ok: true };
+  }
+  throw Error('Unbekannt');
+}
+
+// Anmeldung bei Firebase prüfen und die Sterne lesen
+function wer(token) {
+  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: String(token) }), muteHttpExceptions: true });
+  const u = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).users || [])[0] : null;
+  if (!u || !u.emailVerified) throw Error('Nicht angemeldet');
+  const mail = String(u.email).toLowerCase();
+  if (mail === GRUENDER) return { mail: mail, st: 9 };
+  const t = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJEKT + '/databases/(default)/documents/team/' + encodeURIComponent(mail), { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  const f = t.getResponseCode() === 200 ? JSON.parse(t.getContentText()).fields : null;
+  const st = f && f.r ? Number(f.r.integerValue || f.r.doubleValue) : 0;
+  if (!(st >= 2)) throw Error('Keine Rechte');
+  return { mail: mail, st: st };
+}
+
+// An alle passenden Geräte schicken, oder nur an das eine beim Test
+function senden(art, text, nur) {
+  const alle = speicher().getProperties(), ids = [], anfragen = [];
+  Object.keys(alle).forEach(function (id) {
+    if (id.indexOf('g_') !== 0) return;
+    const g = JSON.parse(alle[id]);
+    if (g.a.indexOf(art) < 0 || (nur && g.e !== nur)) return;
+    ids.push(id);
+    anfragen.push({ url: g.e, method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true, payload: signiert(verschluesseln(utf(JSON.stringify({ text: text })), un64(g.p), un64(g.u))),
+      headers: { Authorization: ausweis(g.e.match(/^https:\/\/[^\/]+/)[0]), TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm' } });
+  });
+  if (!anfragen.length) return [];
+  return UrlFetchApp.fetchAll(anfragen).map(function (r, i) {
+    const c = r.getResponseCode();
+    if (c === 404 || c === 410) speicher().deleteProperty(ids[i]);
+    return c;
+  });
+}
+
+// ---------- Ab hier nur Verschlüsselung nach den Standards RFC 8291 und RFC 8292 ----------
+const H = function (x) { return BigInt('0x' + x); }, N0 = BigInt(0), N1 = BigInt(1), N2 = BigInt(2), N3 = BigInt(3), N8 = BigInt(8);
+const P = H('ffffffff00000001000000000000000000000000ffffffffffffffffffffffff'), N = H('ffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551'), B = H('5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b');
+const G = [H('6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296'), H('4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5')];
+function mod(a, m) { const r = a % m; return r < N0 ? r + m : r; }
+function inv(a, m) { let r = mod(a, m), s = m, x = N1, y = N0; while (r > N1) { const q = s / r, t = s - q * r, z = y - q * x; s = r; r = t; y = x; x = z; } return mod(x, m); }
+// Rechnen auf der Kurve P-256 in Jacobi-Koordinaten
+function dbl(p) { if (p[2] === N0) return p; const d = mod(p[2] * p[2], P), g = mod(p[1] * p[1], P), b = mod(p[0] * g, P), a = mod(N3 * (p[0] - d) * (p[0] + d), P), x = mod(a * a - N8 * b, P), z = mod((p[1] + p[2]) * (p[1] + p[2]) - g - d, P); return [x, mod(a * (BigInt(4) * b - x) - N8 * g * g, P), z]; }
+function add(p, q) {
+  if (p[2] === N0) return q; if (q[2] === N0) return p;
+  const a = mod(p[2] * p[2], P), b = mod(q[2] * q[2], P), u = mod(p[0] * b, P), v = mod(q[0] * a, P), s = mod(p[1] * q[2] * b, P), t = mod(q[1] * p[2] * a, P), h = mod(v - u, P), r = mod(t - s, P);
+  if (h === N0) return r === N0 ? dbl(p) : [N1, N1, N0];
+  const hh = mod(h * h, P), k = mod(h * hh, P), w = mod(u * hh, P), x = mod(r * r - k - N2 * w, P);
+  return [x, mod(r * (w - x) - s * k, P), mod(p[2] * q[2] * h, P)];
+}
+function mal(k, q) { let r = [N1, N1, N0], p = [q[0], q[1], N1]; while (k > N0) { if (k & N1) r = add(r, p); p = dbl(p); k >>= N1; } const i = inv(r[2], P), j = mod(i * i, P); return [mod(r[0] * j, P), mod(r[1] * j * i, P)]; }
+
+function utf(s) { return unsig(Utilities.newBlob(s).getBytes()); }
+function unsig(a) { return a.map(function (x) { return x & 255; }); }
+function signiert(a) { return a.map(function (x) { return x > 127 ? x - 256 : x; }); }
+function hex(a) { return a.map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+function zahl(a) { return H(hex(a)); }
+function by(n, l) { const s = n.toString(16).padStart(l * 2, '0'), r = []; for (let i = 0; i < l; i++) r.push(parseInt(s.substr(i * 2, 2), 16)); return r; }
+function b64(a) { return Utilities.base64EncodeWebSafe(signiert(a)).replace(/=+$/, ''); }
+function un64(s) { s = String(s).replace(/=+$/, ''); return unsig(Utilities.base64DecodeWebSafe(s + '==='.slice(0, (4 - s.length % 4) % 4))); }
+function sha(a) { return unsig(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, signiert(a))); }
+function mac(k, a) { return unsig(Utilities.computeHmacSha256Signature(signiert(a), signiert(k))); }
+function zufall() { return sha(utf([1, 2, 3, 4].map(function () { return Utilities.getUuid(); }).join(''))); }
+function punkt(q) { return [4].concat(by(q[0], 32), by(q[1], 32)); }
+function neuerSchluessel() { const d = mod(zahl(zufall()), N - N1) + N1; return { d: d, pub: punkt(mal(d, G)) }; }
+function schluessel() {
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    let s = speicher().getProperty('schluessel');
+    if (!s) { const k = neuerSchluessel(); s = hex(by(k.d, 32)) + '.' + hex(k.pub); speicher().setProperty('schluessel', s); }
+    const t = s.split('.');
+    return { d: H(t[0]), pub: by(H(t[1]), 65) };
+  } finally { lock.releaseLock(); }
+}
+function ausweis(ziel) {
+  const c = CacheService.getScriptCache(), da = c.get('jwt' + ziel); if (da) return da;
+  const s = schluessel(), t = b64(utf('{"typ":"JWT","alg":"ES256"}')) + '.' + b64(utf(JSON.stringify({ aud: ziel, exp: Math.floor(Date.now() / 1000) + 43200, sub: 'mailto:' + GRUENDER })));
+  const h = sha(utf(t)), e = zahl(h); let r = N0, z = N0;
+  for (let i = 0; r === N0 || z === N0; i++) { const k = mod(zahl(mac(by(s.d, 32), h.concat([i]))), N - N1) + N1; r = mod(mal(k, G)[0], N); z = mod(inv(k, N) * (e + r * s.d), N); }
+  const a = 'vapid t=' + t + '.' + b64(by(r, 32).concat(by(z, 32))) + ', k=' + b64(s.pub);
+  c.put('jwt' + ziel, a, 21600); return a;
+}
+function verschluesseln(text, ihr, auth) {
+  const q = [zahl(ihr.slice(1, 33)), zahl(ihr.slice(33))];
+  if (ihr[0] !== 4 || mod(q[1] * q[1] - q[0] * q[0] * q[0] + N3 * q[0] - B, P) !== N0) throw Error('Schlüssel des Browsers ungültig');
+  const ich = neuerSchluessel(), salz = zufall().slice(0, 16), ikm = mac(mac(auth, by(mal(ich.d, q)[0], 32)), utf('WebPush: info\0').concat(ihr, ich.pub, [1])), prk = mac(salz, ikm);
+  const key = mac(prk, utf('Content-Encoding: aes128gcm\0').concat([1])).slice(0, 16), nonce = mac(prk, utf('Content-Encoding: nonce\0').concat([1])).slice(0, 12);
+  return salz.concat([0, 0, 16, 0, 65], ich.pub, gcm(key, nonce, text.concat([2])));
+}
+function xt(a) { return ((a << 1) ^ (a & 128 ? 27 : 0)) & 255; }
+const BOX = (function () { const s = [99]; let p = 1, q = 1; do { p = p ^ xt(p); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9; const r = function (n) { return ((q << n) | (q >> (8 - n))) & 255; }; s[p] = q ^ r(1) ^ r(2) ^ r(3) ^ r(4) ^ 99; } while (p !== 1); return s; })();
+function aes(key) {
+  const w = key.slice(); let rc = 1;
+  for (let i = 16; i < 176; i += 4) { let t = w.slice(i - 4, i); if (i % 16 === 0) { t = [BOX[t[1]] ^ rc, BOX[t[2]], BOX[t[3]], BOX[t[0]]]; rc = xt(rc); } for (let j = 0; j < 4; j++) w.push(w[i - 16 + j] ^ t[j]); }
+  return function (b) {
+    let s = b.map(function (x, i) { return x ^ w[i]; });
+    for (let r = 1; r <= 10; r++) {
+      s = s.map(function (_, i) { return BOX[s[(i + 4 * (i % 4)) % 16]]; });
+      if (r < 10) for (let c = 0; c < 16; c += 4) { const a = s.slice(c, c + 4), t = a[0] ^ a[1] ^ a[2] ^ a[3]; for (let j = 0; j < 4; j++) s[c + j] = a[j] ^ t ^ xt(a[j] ^ a[(j + 1) % 4]); }
+      s = s.map(function (x, i) { return x ^ w[r * 16 + i]; });
+    }
+    return s;
+  };
+}
+function gcm(key, nonce, text) {
+  const E = aes(key), h = zahl(E(new Array(16).fill(0))), R = H('e1000000000000000000000000000000'), aus = [];
+  const malH = function (x) { let z = N0, v = h; for (let i = 127; i >= 0; i--) { if ((x >> BigInt(i)) & N1) z ^= v; v = v & N1 ? (v >> N1) ^ R : v >> N1; } return z; };
+  for (let i = 0; i < text.length; i += 16) { const k = E(nonce.concat(by(BigInt(i / 16 + 2), 4))); text.slice(i, i + 16).forEach(function (x, j) { aus.push(x ^ k[j]); }); }
+  let y = N0;
+  for (let i = 0; i < aus.length; i += 16) { const b = aus.slice(i, i + 16); while (b.length < 16) b.push(0); y = malH(y ^ zahl(b)); }
+  y = malH(y ^ BigInt(aus.length * 8));
+  return aus.concat(by(y ^ zahl(E(nonce.concat([0, 0, 0, 1]))), 16));
+}

@@ -31,7 +31,7 @@ $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay()
  const d={name:v('nick'),mail:v('mail'),rapid,alter:'u18',ds:VERSION,status:'neu',sent:new Date().toLocaleDateString('sv')};
  let ok=true;if(!$('web').value)try{const db=await window.claude.use('db');await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(n,15000))])}catch{ok=false}
  $('send').disabled=false;if(!ok)return $('smsg').textContent='Das hat nicht geklappt. Prüfe dein Internet und versuch es noch einmal.';
- if(!$('web').value)window.vxGlocke?.('m','Neue Mitgliedsanfrage');
+ if(!$('web').value)window.vxGlocke?.('m');
  keep({id,name:d.name,rapid});$('smsg').textContent='';$('mail').value='';$('ds').checked=false;watch()});
 // Löschung anfragen: Der Gründer sieht die Anfrage sofort im Ersteller
 $('weg').onclick=async()=>{const b=$('weg');if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.s;b.textContent='Meine Daten löschen'},4000);return}
