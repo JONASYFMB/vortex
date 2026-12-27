@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<script src="schutz.js"></script>
 <title>VORTEX Fanclub</title>
-<meta name="claude:search" content="Startseite des Fanclubs VORTEX für Rapid-Fans auf Deutsch, mit Totenkopf in Haube und Schal, Clubvorstellung, Rängen, Regeln und Einladungstext zum Kopieren. Besucher füllen eine Beitrittsanfrage mit Name, E-Mail und Rapid-Mitgliedschaft aus und sehen eine Vorschau ihres Ausweises. Grün-weiße Strahlen und Pinselschrift im Kurven-Stil. Auch: Fanseite, Ultras-Website, Clubseite.">
+<meta name="description" content="VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub von Rapid-Fans für Rapid-Fans.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
@@ -34,12 +37,8 @@ h1{font-size:clamp(60px,10vw,100px);line-height:1;color:#fff}
 </style>
 <header>
 <nav aria-label="Seite"><a href="#ausweis">Mitglied werden</a><a href="#regeln">Regeln</a><a href="#einladen">Einladen</a><a href="merch.html" id="zum-shop" style="display:none">Merch</a></nav>
-<div class="top"><img src="img/design.jpg" width="1440" height="1200" alt="Einebeissen-Logo: Totenkopf mit Haube, Schal und grüner Jacke vor grün-weißen Strahlen"><div class="hero"><div><h1>VORTEX</h1><p>Der grün-weiße Fanclub von Rapid-Fans für Rapid-Fans. Werde Mitglied und bring deine Leute mit.</p><a class="btn" href="#ausweis">Mitglied werden</a></div></div></div>
+<div class="top"><img src="img/design.jpg" width="1440" height="1200" alt="Einebeissen-Logo: Totenkopf mit Haube, Schal und grüner Jacke vor grün-weißen Strahlen"><div class="hero"><div><h1>VORTEX</h1><p>Der grün-weiße Fanclub von Rapid-Fans für Rapid-Fans. Werde Mitglied und bring deine Leute mit.</p><p style="font-size:16px;color:var(--soft);margin:0 0 20px">Unabhängiger Fanclub. Nicht offiziell vom SK Rapid anerkannt und nicht mit dem Verein verbunden.</p><a class="btn" href="#ausweis">Mitglied werden</a></div></div></div>
 </header>
-<style>
-.ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:28px;margin-top:34px}
-.ranks svg{width:150px;max-width:100%;display:block;margin-bottom:12px}.ranks p{margin:6px 0 0}
-</style>
 <style>
 .btn:disabled{opacity:.45;cursor:default}.make{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px;align-items:center}
 label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
@@ -48,13 +47,17 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
 fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:400;margin:0}fieldset input{width:22px;height:22px;accent-color:var(--hot)}
 .hint{color:var(--soft);font-size:15px;margin-top:26px}
 </style>
-<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#card[hidden],#echt[hidden],#again[hidden]{display:none}</style><div class="make">
-<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button></div>
+<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#card[hidden],#echt[hidden],#again[hidden],#weg[hidden],#eltern[hidden]{display:none}#eltern{background:#0a130e;border-radius:16px;padding:18px 18px 2px;margin-bottom:18px}.ja{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px}.ja input{width:24px;height:24px;flex:none;accent-color:var(--hot)}.ja a,.klein a{color:inherit}#hp{position:absolute;left:-9999px}</style><div class="make">
+<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button><button class="btn" id="weg" type="button" style="background:#fff;color:#0a130e;margin-top:10px" hidden>Meine Daten löschen</button><p id="weg-t" role="status" style="margin-top:12px"></p></div>
 <div id="fcol"><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
-<fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label></fieldset>
+<fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label><label><input type="radio" name="mem" id="mem-ka" value="ka">Keine Angabe</label></fieldset>
+<fieldset style="margin-bottom:18px"><legend>Wie alt bist du?</legend><label><input type="radio" name="alter" id="a-u14" value="u14">Unter 14</label><label><input type="radio" name="alter" id="a-u18" value="u18">14 bis 17</label><label><input type="radio" name="alter" id="a-ab18" value="ab18">18 oder älter</label></fieldset>
 <label for="mail">Deine E-Mail</label><input type="email" id="mail" maxlength="80" autocomplete="email">
-<p style="font-size:15px;margin-bottom:18px">Deine E-Mail brauchen wir für Fragen und für deinen Login, falls du später 2 oder 3 Sterne bekommst. Du kannst deine Daten jederzeit löschen lassen.</p>
-<p id="asktext" hidden></p><button class="btn" id="send" type="button" style="margin-top:18px">Anfrage stellen</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="viaauto" hidden style="font-size:15px;margin-top:10px">Beim Senden geht dein Text über den Dienst FormSubmit an den Gründer. FormSubmit speichert ihn 30 Tage.</p></div>
+<div id="eltern" hidden><p>Du bist unter 14? Dann muss ein Elternteil dieses Formular mit dir ausfüllen und zustimmen. Wir fragen dort per E-Mail nach, bevor du aufgenommen wirst.</p><label for="en">Name des Elternteils</label><input type="text" id="en" maxlength="60" autocomplete="off"><label for="em">E-Mail des Elternteils</label><input type="email" id="em" maxlength="80" autocomplete="off"></div>
+<p class="klein" style="font-size:15px;margin-bottom:18px">Deine E-Mail brauchen wir für Fragen und für deinen Login, falls du später 2 oder 3 Sterne bekommst. Du kannst deine Daten jederzeit löschen lassen.</p>
+<div id="hp" aria-hidden="true"><label for="web">Bitte leer lassen</label><input type="text" id="web" tabindex="-1" autocomplete="off"></div>
+<label class="ja" for="ds"><input type="checkbox" id="ds"><span><span id="ds-t"></span> Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
+<button class="btn" id="send" type="button" style="margin-top:18px">Anfrage stellen</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="klein" style="font-size:15px;margin-top:10px">Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer und Mitglieder, die er dafür bestimmt, können sie lesen. Anfragen von Kindern unter 14 sieht nur der Gründer.</p></div>
 <div><div id="echt" hidden></div><div id="card" style="min-height:200px"></div>
 <p class="hint">So sieht dein Ausweis aus. Verschickt wird erst etwas, wenn du die Anfrage stellst.</p></div>
 </div></div></section>
@@ -74,62 +77,9 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 #copy{background:#0a130e;color:#fff}footer{padding:28px max(5vw,16px);background:var(--deep);color:var(--soft)}
 </style>
 <section class="band" id="einladen"><div class="in"><h2>Hol deine Leute dazu</h2>
-<div id="msg">Hey! Ich bin jetzt bei VORTEX, dem grün-weißen Fanclub von Rapid-Fans für Rapid-Fans. Einebeissen!
+<div id="msg">Hey! Ich bin jetzt bei VORTEX, dem unabhängigen grün-weißen Fanclub von Rapid-Fans für Rapid-Fans. Einebeissen!
 Komm dazu!</div>
 <button class="btn" id="copy">Text kopieren</button></div></section>
-<footer><div class="in">VORTEX ist ein unabhängiger Fanclub und keine offizielle Seite des SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a></div></footer>
-<script>
-// Nachrichten an den Gründer: mit config.js (eigene Website) automatisch, sonst über die Mail-App
-window.vx={to:window.VORTEX?.mail||'ghost4ops8@gmail.com',auto:!!window.VORTEX?.auto,base:!!window.VORTEX?.firebase?.apiKey,
-show(){for(const e of document.querySelectorAll('.to'))e.textContent=this.to;for(const e of document.querySelectorAll('.viaauto'))e.hidden=!this.auto;if(this.base)for(const e of document.querySelectorAll('.viaauto'))e.textContent='Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer und Mitglieder, die er dafür bestimmt, können sie lesen.'},
-miss(list,msg){for(const[i,n]of list){const e=document.getElementById(i),bad=!e.value.trim()||!e.validity.valid;if(bad){msg.textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus();return true}}return false},
-async send(sub,text,from,btn,msg,rec){
- if(!this.auto){const q=encodeURIComponent,box=(t,h)=>{const a=document.createElement('a');a.className='btn';a.style.margin='0 8px 8px 0';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a},cp=(t,v)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='margin:0 8px 8px 0;background:#0a130e';b.textContent=t;b.onclick=async()=>{try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent=t,2000)};return b},p=t=>{const e=document.createElement('span');e.style.cssText='display:block;margin:6px 0 10px';e.textContent=t;return e};
- msg.replaceChildren(p('Fast fertig! Womit möchtest du die Nachricht schicken?'),box('Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+q(this.to)+'&su='+q(sub)+'&body='+q(text)),box('Andere Mail-App','mailto:'+q(this.to)+'?subject='+q(sub)+'&body='+q(text)),p('Öffnet sich nichts? Kopiere beides und schreib selbst eine E-Mail:'),cp('Adresse kopieren',this.to),cp('Nachricht kopieren',text),p('Deine Nachricht ist erst verschickt, wenn du in der E-Mail auf Senden tippst.'));msg.scrollIntoView({block:'center'});return}
- btn.disabled=true;msg.textContent='Wird gesendet …';let saved=false,mailed=false;
- if(this.base)try{const db=await window.claude.use('db');await Promise.race([db.doc(rec.c+'/'+crypto.randomUUID()).set(rec.d),new Promise((_,n)=>setTimeout(n,12000))]);saved=true}catch{}
- try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(this.to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(saved?{_subject:sub,Nachricht:'Neuer Eintrag. Öffne den Bereich Ersteller, um ihn zu sehen.'}:{_subject:sub,_template:'box',email:from,Nachricht:text})}),d=await r.json();mailed=r.ok&&String(d.success)==='true'}catch{}
- msg.textContent=saved||mailed?'Danke! Deine Nachricht ist beim Gründer angekommen.':'Das Senden hat nicht geklappt. Kopiere den Text und schick ihn an '+this.to+'.';
- setTimeout(()=>btn.disabled=false,4000)}};
-// Anfrage speichern: Datenbank zuerst, dann nur ein kurzer Hinweis per E-Mail. Ohne Datenbank geht der ganze Text per E-Mail raus.
-vx.request=async(sub,text,from,d,id)=>{const post=async b=>{try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(vx.to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(b)}),x=await r.json();return r.ok&&String(x.success)==='true'}catch{return false}};
- if(vx.base){try{const db=await window.claude.use('db');await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(n,15000))])}catch{return''}
-  post({_subject:sub,Nachricht:'Neue Anfrage. Öffne den Ersteller, um sie anzunehmen oder abzulehnen.'});return'db'}
- return await post({_subject:sub,_template:'box',email:from,Nachricht:text})?'mail':''};
-vx.show();
-(async()=>{const ok=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),db=await window.claude?.use?.('db');if(!db)return;
- db.doc('settings/contact').onSnapshot(s=>{const m=s.exists&&s.data().mail;if(ok(m||'')){vx.to=m;vx.show()}},()=>{});})();
-</script>
-<script>{
-const $=i=>document.getElementById(i);
-// Vorschau der echten Karte, erst zeichnen, wenn kurz nicht getippt wurde
-let warte=0,letzter=null;const vorschau=()=>{const n=$('nick').value.trim()||'Dein Name';if(n===letzter)return;clearTimeout(warte);warte=setTimeout(()=>{letzter=n;vxKarte.zeigen($('card'),{name:n,r:1}).catch(()=>{letzter=null})},letzter===null?0:500)};
-const show=()=>{vorschau();const m=document.querySelector('[name=mem]:checked')?.value,v=i=>$(i).value.trim(),need=['nick','mail'].every(v)&&$('mail').validity.valid&&m;$('asktext').textContent=need?'VORTEX Beitrittsanfrage\nName: '+v('nick')+'\nE-Mail: '+v('mail')+'\nMitglied beim SK Rapid: '+m:'Fülle zuerst alle Felder richtig aus.';};
-for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
-const okay=()=>{if(vx.miss([['nick','Vor- und Nachname']],$('smsg')))return false;if(!document.querySelector('[name=mem]:checked')){$('smsg').textContent='Bitte wähle noch aus, ob du Mitglied beim SK Rapid bist.';$('mem-ja').focus();return false}return!vx.miss([['mail','Deine E-Mail']],$('smsg'))};
-// Stand der Anfrage: der zufällige Schlüssel bleibt auf dem Gerät des Fans, nur damit sieht er seine Antwort
-const KEY='vortex-anfrage',RK=['','Chef','Manager'];let req=null,stop=null;
-try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
-const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
-const lvl=d=>RK[Math.max(1,Math.min(3,d.r||1))-1];
-const view=(t,p,again)=>{$('fcol').hidden=true;$('st').hidden=false;$('st-t').textContent=t;$('st-p').textContent=p;$('again').hidden=!again;$('st-k').hidden=true;$('echt').hidden=true;$('card').hidden=false};
-const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=mem][value='+(req.rapid==='ja'?'ja':'nein')+']');c.checked=true;show();
- if(!d)return view('Anfrage gestellt',req.mail?'Deine Anfrage ist beim Gründer. Er meldet sich per E-Mail bei dir.':'Deine Anfrage ist beim Gründer. Sobald er entschieden hat, steht die Antwort hier. Öffne die Seite dafür wieder auf diesem Gerät.');
- if(d.s==='ja'){view('Du bist dabei!','Der Gründer hat deine Anfrage angenommen. Willkommen bei VORTEX, '+req.name+'!'+(lvl(d)?' Dein Rang: '+lvl(d)+'.':'')+(d.r>=2?' Du darfst jetzt '+(d.r>=3?'Mitglieder annehmen und den Shop bearbeiten':'neue Mitglieder annehmen')+'. Öffne dafür unten auf der Seite „Ersteller“ und melde dich mit der E-Mail an, mit der du Mitglied geworden bist.':''));$('st-k').hidden=false;vxKarte.zeigen($('echt'),{name:d.name||req.name,nr:d.nr,since:d.since,r:d.r}).then(()=>{$('echt').hidden=false;$('card').hidden=true}).catch(()=>{});$('st-k').href='karte.html#'+req.id;return}
- if(d.s==='nein')return view('Anfrage abgelehnt','Der Gründer hat deine Anfrage leider nicht angenommen.',true);
- view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr.',true)};
-const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
-$('again').onclick=()=>{if(stop)stop();stop=null;keep(null);$('st').hidden=true;$('fcol').hidden=false;$('smsg').textContent='';show()};
-$('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay())return;$('send').disabled=true;$('smsg').textContent='Wird gesendet …';
- const v=i=>$(i).value.trim(),id=crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value,res=await vx.request('VORTEX Beitrittsanfrage',$('asktext').textContent,v('mail'),{name:v('nick'),mail:v('mail'),street:'-',city:'-',land:'-',rapid,status:'neu',sent:new Date().toLocaleDateString('sv')},id);
- $('send').disabled=false;if(!res)return $('smsg').textContent='Das hat nicht geklappt. Prüfe dein Internet und versuch es noch einmal.';
- keep({id,name:v('nick'),rapid,mail:res==='mail'});$('smsg').textContent='';$('mail').value='';watch()});
-watch();
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Text markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
-}</script>
-<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
-<script>
-// Den Shop nur verlinken, wenn er offen ist
-(async()=>{const db=await window.claude?.use?.('db');db?.doc('settings/shop').onSnapshot(d=>{document.getElementById('zum-shop').style.display=d.exists&&d.data().offen===true?'':'none'},()=>{})})();
-</script>
+<footer><div class="in">VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a><span style="display:block"><a href="impressum.html" style="color:inherit;display:inline-block;padding:10px 14px 10px 0">Impressum</a><a href="datenschutz.html" style="color:inherit;display:inline-block;padding:10px 14px 10px 0">Datenschutz</a><a href="datenschutz.html#loeschen" style="color:inherit;display:inline-block;padding:10px 0">Daten löschen</a></span></div></footer>
+<script src="club.js?v=1"></script>
 </body></html>

@@ -1,23 +1,20 @@
-VORTEX WEBSITE EINRICHTEN
+VORTEX WEBSITE: AKTUALISIERUNG
 
-A) Firebase (kostenlose Datenbank von Google)
-1. console.firebase.google.com öffnen und mit ghost4ops8@gmail.com anmelden.
-2. Neues Projekt anlegen, Name zum Beispiel "vortex". Google Analytics kannst du ausschalten.
-3. Firestore Database öffnen, Datenbank erstellen, Standort in Europa und Produktionsmodus wählen.
-4. Dort den Reiter "Regeln" öffnen, alles löschen, den Inhalt von firestore.rules einfügen und veröffentlichen.
-   WICHTIG: Ohne diese Regeln sind die Adressen nicht geschützt oder das Senden klappt nicht.
-5. Authentication öffnen, Anmeldemethode "E-Mail/Passwort" aktivieren und speichern.
-6. Projekteinstellungen öffnen, eine Web-App hinzufügen. Du bekommst apiKey, authDomain, projectId und appId.
-   Diese vier Werte in config.js eintragen. Sie dürfen öffentlich sein, geschützt wird über die Regeln.
+1. ANGABEN EINTRAGEN
+   Datei angaben.js öffnen und alles in [ ] ersetzen. Verantwortlich muss ein Erwachsener sein.
+   Impressum und Datenschutzerklärung übernehmen die Angaben von allein.
 
-B) GitHub
-1. Neues öffentliches Repository "vortex" anlegen.
-2. Den ganzen Inhalt dieses Ordners hochladen, auch img, fonts und lib.
-3. Settings > Pages: Branch "main" auswählen und speichern.
+2. DATEIEN AUF GITHUB
+   Alle Dateien dieses Pakets in das Repository "vortex" hochladen und vorhandene ersetzen.
+   Die Merch-Seite merch.html ist nicht im Paket, weil sie unverändert bleibt. Nicht löschen!
 
-C) Testen
-1. ersteller.html öffnen, Passwort ausdenken, "Konto anlegen", E-Mail bestätigen und Seite neu laden.
-2. Auf der Clubseite eine Testanfrage stellen. Sie muss von allein im Ersteller unter "Anfragen" erscheinen.
-   Annehmen oder ablehnen: Die Antwort muss auf der Clubseite von allein erscheinen.
-3. Die erste E-Mail von FormSubmit bestätigen, damit du Benachrichtigungen bekommst.
-4. ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.
+3. REGELN IN FIREBASE (gleich danach)
+   Ersteller > Einstellungen > "1. Regeln kopieren" > "2. Firebase öffnen".
+   Alten Text löschen, neuen einfügen, veröffentlichen.
+   WICHTIG: Bis die neuen Regeln veröffentlicht sind, funktioniert das Mitgliederformular nicht.
+
+4. TESTEN
+   - Testanfrage "14 bis 17" stellen und im Ersteller annehmen.
+   - Testanfrage "Unter 14" stellen: "Annehmen" darf erst nach der Zustimmung der Eltern erscheinen.
+   - "Meine Daten löschen" antippen: Die Löschanfrage muss im Ersteller erscheinen.
+   - ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.
