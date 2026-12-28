@@ -11,6 +11,8 @@ const okay=()=>{if(miss('nick','Vor- und Nachname'))return false;if(!document.qu
  if(miss('mail','Deine E-Mail'))return false;if(!/^[^ @/]+@[^ @/]+[.][^ @/]+$/.test($('mail').value.trim()))return halt('Deine E-Mail ist nicht vollständig. Sie sieht zum Beispiel so aus: name@gmail.com','mail');
  return ($('ds').checked||halt('Setz bitte den Haken. Ohne deine Zustimmung dürfen wir nichts speichern.','ds'))};
 // Stand der Anfrage: der zufällige Schlüssel bleibt auf dem Gerät des Fans, nur damit sieht er seine Antwort
+// Datenbank direkt über das Web ansprechen, ohne das große Firebase-Programm
+const direkt=(p,o={})=>{const F=window.VORTEX.firebase;return fetch('https://firestore.googleapis.com/v1/projects/'+F.projectId+'/databases/(default)/documents/'+p+(p.includes('?')?'&':'?')+'key='+F.apiKey,{...o,signal:window.AbortSignal?.timeout?.(12000)})};
 const KEY='vortex-anfrage',RK=['','Chef','Manager'];let req=null,stop=null,offen=null;
 try{req=JSON.parse(localStorage.getItem(KEY))}catch{}
 const keep=q=>{req=q;try{q?localStorage.setItem(KEY,JSON.stringify(q)):localStorage.removeItem(KEY)}catch{}};
@@ -23,7 +25,9 @@ const paint=d=>{$('nick').value=req.name;const c=document.querySelector('[name=m
  if(d.s==='alt')return view('Neuer Karten-Link','Der Gründer hat deinen Karten-Link aus Sicherheitsgründen erneuert. Frag ihn nach dem neuen Link.',true);
  try{localStorage.removeItem(KEY)}catch{}
  view('Mitgliedschaft beendet','Du bist kein VORTEX-Mitglied mehr. Deine Daten sind gelöscht.',true)};
-const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const db=await window.claude?.use?.('db');if(db&&req)stop=db.doc('status/'+req.id).onSnapshot(s=>{if(req)paint(s.exists?s.data():null)},()=>{})};
+const watch=async()=>{if(stop)stop();stop=null;if(!req)return;paint(null);if(req.mail)return;const id=req.id;let live=false;
+ direkt('status/'+id).then(async r=>{if(!r.ok||live||req?.id!==id)return;const x=(await r.json()).fields||{};paint(Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v.integerValue!=null?+v.integerValue:v.doubleValue??v.stringValue])))}).catch(()=>{});
+ const db=await window.claude?.use?.('db');if(db&&req?.id===id)stop=db.doc('status/'+id).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.exists)return;live=true;if(req?.id===id)paint(s.exists?s.data():null)},()=>{})};
 $('again').onclick=()=>{if(stop)stop();stop=null;keep(null);$('st').hidden=true;$('fcol').hidden=false;$('smsg').textContent='';show()};
 $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay())return;$('send').disabled=true;$('smsg').textContent='Wird gesendet …';
  const v=i=>$(i).value.trim(),wer=v('nick')+'|'+v('mail');if(offen?.wer!==wer)offen=null;const id=offen?.id||crypto.randomUUID(),rapid=document.querySelector('[name=mem]:checked').value;
@@ -32,10 +36,15 @@ $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay()
  const d={name:v('nick'),mail:v('mail'),rapid,alter:'u18',ds:VERSION,status:'neu',sent:vxHeute()};
  // Verstecktes Feld gegen Bots. Füllt es der Browser von selbst aus, reicht ein zweiter Tipp.
  if($('web').value){$('web').value='';$('send').disabled=false;return $('smsg').textContent='Fast geschafft: Tippe bitte noch einmal auf „Anfrage stellen“.'}
- let f=null;try{const db=await window.claude.use('db');if(!db)throw{code:'laden'};await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(()=>n({code:'zeit'}),20000))])}catch(e){f=e?.code||e?.name||'unbekannt'}
- // Kam der erste Versuch doch noch an, lehnt die Datenbank den zweiten mit demselben Schlüssel ab
- if(f==='permission-denied'&&offen?.zeit)f=null;
- $('send').disabled=false;if(f){offen={id,wer,zeit:f==='zeit'||!!offen?.zeit};return $('smsg').textContent=(f==='permission-denied'?'Die Datenbank hat die Anfrage abgelehnt. Prüfe Name und E-Mail. Klappt es dann noch nicht, sag dem Gründer Bescheid.':f==='resource-exhausted'?'Heute sind zu viele Anfragen gekommen. Versuch es morgen noch einmal.':'Keine Verbindung zur Datenbank. Öffne die Seite direkt in Chrome oder Safari, nicht in WhatsApp oder Instagram, und probier es auch mit mobilen Daten statt WLAN.')+' (Fehler: '+f+')'}
+ // Weg 1: einfache Web-Anfrage. Klappt auch, wenn Virenschutz oder Schulnetz die Dauerverbindung zur Datenbank blockiert.
+ let f=null,war=!!offen?.zeit;try{const r=await direkt('people?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,x])=>[k,{stringValue:x}]))})});if(!r.ok&&r.status!==409)f='web-'+r.status}catch(e){f=e?.name==='TimeoutError'?'zeit':'netz';if(f==='zeit')war=true}
+ // Weg 2: normale Verbindung. Kam Weg 1 doch noch an, lehnt die Datenbank denselben Schlüssel ab, dann ist alles gut.
+ if(f)try{const db=await Promise.race([window.claude.use('db'),new Promise(n=>setTimeout(()=>n(null),12000))]);if(!db)throw{code:'laden'};await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(()=>n({code:'zeit'}),15000))]);f=null}catch(e){const c=e?.code||e?.name||'unbekannt';if(c==='zeit')war=true;f=c==='permission-denied'&&war&&!f.startsWith('web-')?null:f+', '+c}
+ $('send').disabled=false;if(f){offen={id,wer,zeit:war};$('smsg').textContent=(f.includes('permission')?'Die Datenbank hat die Anfrage abgelehnt.':'Dein Browser oder dein Netz blockiert die Verbindung zur Datenbank.')+' Du kannst dich trotzdem anmelden: Schick deine Anfrage einfach per E-Mail. (Fehler: '+f+')';
+  // Weg 3: E-Mail. Der Gründer fügt sie im Ersteller bei „Von Hand einfügen“ ein.
+  const t='VORTEX Beitrittsanfrage\nName: '+d.name+'\nE-Mail: '+d.mail+'\nMitglied beim SK Rapid: '+({ja:'Ja',nein:'Nein'}[rapid]||'Keine Angabe')+'\nIch bin mindestens 14 Jahre alt und stimme der Datenschutzerklärung vom '+VERSION+' zu.',an='ghost4ops8@gmail.com',q=encodeURIComponent,k=(x,h)=>{const a=document.createElement('a');a.className='btn';a.style.cssText='background:#fff;color:#0a130e;margin:12px 8px 0 0';a.textContent=x;a.href=h;a.target='_blank';a.rel='noopener';return a},c=document.createElement('button');
+  c.type='button';c.className='btn';c.style.cssText='background:#fff;color:#0a130e;margin:12px 0 0';c.textContent='Text kopieren';c.onclick=async()=>{try{await navigator.clipboard.writeText('An: '+an+'\n\n'+t);c.textContent='Kopiert'}catch{c.textContent='Kopieren blockiert'}};
+  const w=document.createElement('div');w.append(k('Mit Gmail schicken','https://mail.google.com/mail/?view=cm&fs=1&to='+q(an)+'&su='+q('VORTEX Beitrittsanfrage')+'&body='+q(t)),k('Andere Mail-App','mailto:'+an+'?subject='+q('VORTEX Beitrittsanfrage')+'&body='+q(t)),c);return $('smsg').append(w)}
  offen=null;window.vxGlocke?.('m');
  keep({id,name:d.name,rapid});$('smsg').textContent='';$('mail').value='';$('ds').checked=false;watch()});
 // Mehrere Leute auf einem Gerät: frühere Anfragen bleiben gemerkt und lassen sich wieder öffnen
