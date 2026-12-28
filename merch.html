@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=6"></script><script src="angaben.js?v=2"></script>
+<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=7"></script><script src="angaben.js?v=2"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -110,7 +110,7 @@ const PK='vortex-zahlung',box=o=>{if(!o?.name&&!o?.iban)o=null;$('pay').hidden=!
 const merk=o=>{try{o?localStorage.setItem(PK,JSON.stringify(o)):localStorage.removeItem(PK)}catch{}box(o)};
 $('pay-x').onclick=()=>merk(null);
 $('send').addEventListener('click',async()=>{if($('send').disabled||!okay())return;const o=online&&(pay?.n||pay?.i)&&{nr,sum:total(),name:pay.n,iban:pay.i,inh:pay.h},t=text();
- if(await vx.send('VORTEX Bestellung',t,$('mail').value.trim(),$('send'),$('smsg'),{c:'orders',d:{text:t.slice(0,2000),sent:new Date().toLocaleDateString('sv'),done:false}})){cart={};neu();show();if(o){merk(o);$('pay').scrollIntoView({block:'center'})}}});
+ if(await vx.send('VORTEX Bestellung',t,$('mail').value.trim(),$('send'),$('smsg'),{c:'orders',d:{text:t.slice(0,2000),sent:vxHeute(),done:false}})){cart={};neu();show();if(o){merk(o);$('pay').scrollIntoView({block:'center'})}}});
 $('copy').addEventListener('click',async()=>{if(!okay())return;try{await navigator.clipboard.writeText(text());$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('out'));$('copy').textContent='Markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
 const start=d=>{cart=d?.cart||{};$('who').value=d?.who||'';$('note').value=d?.note||'';$('mail').value=d?.mail||'';$('adr').value=d?.adr||'';if(d?.size&&$('size-shirt'))$('size-shirt').value=d.size;show()};
 

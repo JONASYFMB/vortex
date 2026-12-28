@@ -6,7 +6,7 @@ let fertig='';const zwei=n=>String(n).padStart(2,'0');
 $('wf').onsubmit=async e=>{e.preventDefault();const v=i=>$(i).value.trim();if($('hp').value)return;const d=new Date(),wann=zwei(d.getDate())+'.'+zwei(d.getMonth()+1)+'.'+d.getFullYear()+' um '+zwei(d.getHours())+':'+zwei(d.getMinutes())+' Uhr';
  const t='WIDERRUF\nIch widerrufe meinen Vertrag mit VORTEX.\nBestellnummer: '+v('wn')+'\nName: '+v('wo')+'\nE-Mail: '+v('wm')+'\nArtikel: '+(v('wa').replace(/\s*\n\s*/g,', ')||'ganze Bestellung')+'\nEingegangen am '+wann;
  $('wb').disabled=true;$('ws').textContent='Wird gesendet …';
- try{const db=await window.claude.use('db');await Promise.race([db.doc('orders/'+crypto.randomUUID()).set({text:t,sent:d.toLocaleDateString('sv'),done:false}),new Promise((_,n)=>setTimeout(n,15000))])}
+ try{const db=await window.claude.use('db');await Promise.race([db.doc('orders/'+crypto.randomUUID()).set({text:t,sent:vxHeute(),done:false}),new Promise((_,n)=>setTimeout(n,15000))])}
  catch{$('wb').disabled=false;$('ws').replaceChildren('Das Senden hat nicht geklappt. Schick deinen Widerruf bitte per E-Mail: ');const a=document.createElement('a');a.href='mailto:'+window.ANGABEN.mail+'?subject='+encodeURIComponent('Widerruf')+'&body='+encodeURIComponent(t);a.textContent='E-Mail öffnen';$('ws').append(a);return}
  window.vxGlocke?.('p');
  // Nur ein Hinweis ohne Daten, damit der Verkäufer rasch nachsieht
