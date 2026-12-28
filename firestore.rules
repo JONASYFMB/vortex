@@ -54,9 +54,16 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/people/$(id))
         && request.resource.data.keys().hasOnly(['sent']) && datum(request.resource.data.sent));
     }
-    // Bestellungen mit Adressen sieht nur der Gründer
+    // Bestellungen mit Adressen sehen nur der Gründer und Manager (3 Sterne).
+    // Manager dürfen sie als bezahlt oder erledigt markieren und den Beleg anlegen, aber nichts löschen, stornieren oder am Text ändern.
     match /orders/{id} {
-      allow read, update, delete: if owner();
+      function geaendert() { return request.resource.data.diff(resource.data).affectedKeys(); }
+      allow read: if owner() || stufe() >= 3;
+      allow delete: if owner();
+      allow update: if owner() || (stufe() >= 3 && id != 'zaehler'
+        && geaendert().hasOnly(['done', 'paid', 'paidAt', 'beleg'])
+        && (!geaendert().hasAny(['beleg']) || (!('beleg' in resource.data)
+          && request.resource.data.beleg.nr == getAfter(/databases/$(database)/documents/settings/belegnr).data.n)));
       allow create: if owner() || (
         request.resource.data.keys().hasOnly(['text','sent','done'])
         && txt(request.resource.data.text, 2000) && txt(request.resource.data.sent, 10)
@@ -100,14 +107,16 @@ service cloud.firestore {
         && request.resource.data.get('pay', '') in ['', resource.data.get('pay', '')]);
       allow delete: if owner() || stufe() >= 3;
     }
-    // Einstellungen und Bankdaten ändert nur der Gründer. "nr" ist nur der Zähler für Mitgliedsnummern.
+    // Einstellungen und Bankdaten ändert nur der Gründer. "nr" und "belegnr" sind nur Zähler für Mitglieds- und Belegnummern.
     // Kontodaten in "pay" sind nur lesbar, solange der Shop offen ist.
     match /settings/{id} {
       allow get: if owner() || id != 'pay'
         || get(/databases/$(database)/documents/settings/shop).data.offen == true;
       allow list: if owner();
-      allow create, delete: if owner();
-      allow update: if owner() || (id == 'nr' && stufe() >= 2
+      allow delete: if owner();
+      allow create: if owner() || (id == 'belegnr' && stufe() >= 3
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n is int && request.resource.data.n >= 1);
+      allow update: if owner() || (((id == 'nr' && stufe() >= 2) || (id == 'belegnr' && stufe() >= 3))
         && request.resource.data.keys().hasOnly(['n'])
         && request.resource.data.n == resource.data.n + 1);
     }

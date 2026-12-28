@@ -1,4 +1,4 @@
-// Bestellungen, Belege und Verkaufs-Zähler. Nur für den Gründer.
+// Bestellungen, Belege und Verkaufs-Zähler. Für den Gründer und Manager (3 Sterne), H.chef heißt Gründer.
 window.vxSteuer=(db,H)=>{
 const $=i=>document.getElementById(i),{el,btn,sure,run,say,iso,de,card}=H,A=window.ANGABEN,NR=n=>'B-'+String(n).padStart(4,'0');
 const eur=x=>(x<0?'-':'')+Math.abs(x).toFixed(2).replace('.',',')+' €',zahl=t=>{const v=Number(String(t).trim().replace(/\s|€/g,'').replace(',','.'));return String(t).trim()&&v>0&&v<100000?Math.round(v*100)/100:null};
@@ -36,14 +36,14 @@ const eingang=o=>mail(feld(o.text,'E-Mail'),'VORTEX: Dein Widerruf ist eingegang
 const bestellungen=()=>{const l=orders.filter(o=>o.art!=='ausgabe').sort((a,b)=>a.done-b.done||(a.sent<b.sent?1:-1));
  const karte=o=>{const w=widerruf(o),b=o.beleg;return card([el('h3','',w?'Widerruf':o.done?'Erledigt':'Offen'),el('span','r',w?(o.done?'Erledigt':'Bitte heute bestätigen'):b?.storno?'Storniert':o.paid?'Bezahlt':'Noch nicht bezahlt'),el('p','',o.text+(b?'\nBeleg: '+NR(b.nr)+(b.storno?', Storno: '+NR(b.storno.nr):''):''))],[
  ...(w?[btn('Eingang bestätigen',()=>eingang(o),'go')]:[btn('Bestätigung schicken',()=>bestaetigung(o)),
- ...(b?[btn('Beleg ansehen',()=>zeigen(o)),b.storno?btn('Storno-Beleg ansehen',()=>zeigen(o,true)):sure('Stornieren',()=>stornieren(o),'Geld zurückgeben?')]:o.paid?[btn('Beleg erstellen',()=>bezahlt(o),'go'),btn('Doch nicht bezahlt',()=>run(()=>db.doc('orders/'+o.id).update({paid:false})))]:[btn('Geld ist da',()=>geldDa(o),'go')])]),
+ ...(b?[btn('Beleg ansehen',()=>zeigen(o)),...(b.storno?[btn('Storno-Beleg ansehen',()=>zeigen(o,true))]:H.chef?[sure('Stornieren',()=>stornieren(o),'Geld zurückgeben?')]:[])]:o.paid?[btn('Beleg erstellen',()=>bezahlt(o),'go'),btn('Doch nicht bezahlt',()=>run(()=>db.doc('orders/'+o.id).update({paid:false})))]:[btn('Geld ist da',()=>geldDa(o),'go')])]),
  btn(o.done?'Wieder öffnen':'Erledigt',()=>run(()=>db.doc('orders/'+o.id).update({done:!o.done}))),
- ...(b?[]:[sure('Löschen',()=>run(()=>db.doc('orders/'+o.id).delete(),'Gelöscht.'))])])},auf=l.filter(o=>!o.done),weg=l.filter(o=>o.done);
+ ...(b||!H.chef?[]:[sure('Löschen',()=>run(()=>db.doc('orders/'+o.id).delete(),'Gelöscht.'))])])},auf=l.filter(o=>!o.done),weg=l.filter(o=>o.done);
  // Erledigte verschwinden aus der Liste und bleiben eingeklappt darunter, weil Belege aufgehoben werden müssen
  const alt=$('ord').querySelector('details')?.open,d=el('details','m');d.open=!!alt;d.append(el('summary','','Erledigte ('+weg.length+')'),...weg.map(karte));
  $('ord').replaceChildren(...(auf.length?auf.map(karte):[el('p','e','Keine offenen Bestellungen.')]),...(weg.length?[d]:[]))};
 // ---- Verkaufs-Zähler: zählt bezahlte Sachen im laufenden Jahr von selbst, stornierte nicht.
-// Ziel, Gewinn und Korrektur stehen in orders/zaehler, weil nur der Gründer das lesen darf.
+// Ziel, Gewinn und Korrektur stehen in orders/zaehler, weil das nicht öffentlich sein soll.
 let Z={};const wert=(k,s)=>typeof Z[k]==='number'?Z[k]:s,ART=['schal','sticker','anderes'],NAME={schal:'Schals',sticker:'Sticker',anderes:'Andere'},jahr=()=>String(new Date().getFullYear());
 const gewinn=k=>wert('g_'+k,{schal:3,sticker:1,anderes:0}[k]),plus=k=>Z.jahr===jahr()?wert('k_'+k,0):0,ziel=()=>wert('ziel',3333),t=x=>x.toLocaleString('de-AT',{maximumFractionDigits:2}).replace(/\s/g,'.');
 const verkauft=()=>orders.filter(o=>o.art!=='ausgabe'&&!widerruf(o)&&(o.paid||o.beleg)&&!o.beleg?.storno&&(o.beleg?.datum||o.paidAt||o.sent||'').startsWith(jahr()));
@@ -63,5 +63,5 @@ $('sz-f').onsubmit=async e=>{e.preventDefault();const m=x=>$('sz-m').textContent
  document.activeElement?.blur();if(await run(()=>db.doc('orders/zaehler').set(d)))m('Gespeichert. Neue Verkäufe zählen weiter von selbst dazu.');else m('Speichern hat nicht geklappt. Bitte versuch es noch einmal.')};
 // ---- Shop öffnen geht erst, wenn alle Pflichtangaben in angaben.js stehen
 const bereit=()=>!fehlt().length;
-H.neu();zaehler();
+$('sz-f').hidden=!H.chef;H.neu();zaehler();
 return{bereit,fehlt:()=>fehlt().length,draw:a=>{Z=a.find(o=>o.id==='zaehler')||{};orders=a.filter(o=>o.id!=='zaehler');bestellungen();zaehler();nachholen()}}};
