@@ -8,7 +8,7 @@ window.ANGABEN={
   mail:'ghost4ops8@gmail.com',
   telefon:'[TELEFONNUMMER]',
   // Wer hat das Einebeissen-Motiv gezeichnet oder die Rechte daran?
-  bildrechte:'[URHEBER ODER RECHTEINHABER DES MOTIVS]',
+  bildrechte:'Gründer des Fanclubs VORTEX',
 
   // AB HIER NUR FÜR DEN SHOP. Er bleibt zu, solange bei diesen Feldern etwas in [ ] steht.
   // Wortlaut des Gewerbes, zum Beispiel 'Handelsgewerbe'. Braucht ihr laut WKO keines: ''
