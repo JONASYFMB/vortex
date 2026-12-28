@@ -1,4 +1,4 @@
-// Belege, Einnahmen und Ausgaben, Prüfliste vor dem Verkauf. Nur für den Gründer.
+// Belege, Einnahmen und Ausgaben. Nur für den Gründer.
 window.vxSteuer=(db,H)=>{
 const $=i=>document.getElementById(i),{el,btn,sure,run,say,iso,de,card}=H,A=window.ANGABEN,NR=n=>'B-'+String(n).padStart(4,'0');
 const eur=x=>(x<0?'-':'')+Math.abs(x).toFixed(2).replace('.',',')+' €',zahl=t=>{const v=Number(String(t).trim().replace(/\s|€/g,'').replace(',','.'));return String(t).trim()&&v>0&&v<100000?Math.round(v*100)/100:null};
@@ -56,10 +56,7 @@ $('ei-d').value=iso(new Date());
 $('eif').onsubmit=async e=>{e.preventDefault();const b=zahl($('ei-b').value),d=$('ei-d').value,w=$('ei-w').value.trim().replace(/\s*\n\s*/g,', ');if(!b)return say('Der Betrag stimmt nicht. Schreib ihn zum Beispiel so: 14,90');if(d>iso(new Date()))return say('Das Datum liegt in der Zukunft.');const id=crypto.randomUUID(),aus=$('ei-a').value==='aus';
  const x=aus?{art:'ausgabe',text:w,betrag:b,datum:d,sent:d,done:true}:{text:'Bestellung bei VORTEX\n1 × '+w+': '+eur(b)+'\nGesamt: '+eur(b)+'\nZahlung: '+($('ei-a').value==='ein'?'Bar bei Übergabe':'Stripe oder Bankkonto'),sent:d,done:true,paid:true,paidAt:d};
  if(!await run(()=>db.doc('orders/'+id).set(x),aus?'Ausgabe gespeichert. Heb die Rechnung 7 Jahre auf.':'Einnahme gespeichert.'))return;$('ei-w').value=$('ei-b').value=''};
-// ---- Prüfliste vor dem Verkauf
-const L={konto:'Bezahlt wird bar oder auf ein Konto, das dem Verkäufer (einem Erwachsenen) gehört.',eltern:'Ein Elternteil ist der Verkäufer, weiß über alles Bescheid und steht im Impressum.',gewerbe:'Das Gewerbe ist angemeldet, oder die WKO hat gesagt, dass wir keines brauchen.',steuer:'Finanzamt und Sozialversicherung (SVS) sind geklärt.',rapid:'Auf den Sachen ist kein Rapid-Logo, oder der SK Rapid hat den Verkauf schriftlich erlaubt.',motiv:'Wir dürfen das Einebeissen-Motiv verkaufen.',paket:'Wir verschicken nichts, oder die Verpackung ist bei einem Sammelsystem angemeldet.'};
-let p={};const N={name:'Name',strasse:'Straße',ort:'Ort',telefon:'Telefon',bildrechte:'Rechte am Motiv',gewerbe:'Gewerbe',behoerde:'Behörde',kammer:'Wirtschaftskammer',umsatzsteuer:'Umsatzsteuer-Hinweis',hersteller:'Hersteller Schal',herstellerSticker:'Hersteller Sticker',sicherheit:'Warnhinweise Schal',sicherheitSticker:'Warnhinweise Sticker',material:'Material',lieferzeit:'Lieferzeit'};
-const bereit=()=>!fehlt().length&&Object.keys(L).every(k=>p[k]===true);
-const liste=()=>{const f=fehlt();$('pl-a').textContent=f.length?'In angaben.js fehlt noch: '+f.map(k=>N[k]).join(', ')+'.':'Die Angaben in angaben.js sind vollständig.';$('pl').replaceChildren(...Object.entries(L).map(([k,t])=>{const l=el('label'),i=el('input');l.style.cssText='display:flex;gap:10px;font-weight:400;margin:0 0 10px';i.type='checkbox';i.style.cssText='width:24px;min-height:24px;flex:none';i.checked=p[k]===true;i.onchange=async()=>{const an=i.checked;if(!await run(()=>{const b=db.batch();b.set(db.doc('settings/pflicht'),{...p,[k]:an});if(!an)b.set(db.doc('settings/shop'),{offen:false});return b.commit()}))i.checked=!an};l.append(i,el('span','',t));return l}));H.neu()};
-db.doc('settings/pflicht').onSnapshot(d=>{p=d.exists?d.data():{};liste()},()=>{});liste();steuer();
-return{bereit,draw:a=>{orders=a;bestellungen();steuer();nachholen()}}};
+// ---- Shop öffnen geht erst, wenn alle Pflichtangaben in angaben.js stehen
+const bereit=()=>!fehlt().length;
+H.neu();steuer();
+return{bereit,fehlt:()=>fehlt().length,draw:a=>{orders=a;bestellungen();steuer();nachholen()}}};
