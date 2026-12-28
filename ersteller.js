@@ -19,7 +19,7 @@ vx.show();
 {
 // Preise und Größen hier ändern
 const D=[
-{id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HDC-Schal mit „WIEN VORTEX“ und Totenkopf in der Mitte, 115 × 14 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
+{id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
 {id:'sticker',n:'Sticker, 12 × 10 cm',t:'Papiersticker mit dem Einebeissen-Motiv und Logo des SK Rapid. Preis pro Stück.',p:2,bg:'#d9202e'}];
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
