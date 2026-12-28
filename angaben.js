@@ -27,7 +27,7 @@ window.ANGABEN={
   sicherheit:'Keine besonderen Hinweise laut Hersteller',
   sicherheitSticker:'[WARNHINWEISE LAUT HERSTELLER ZU DEN STICKERN]',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
-  material:'[MATERIAL LAUT ETIKETT, VERMUTLICH 100 % POLYESTER]',
+  material:'[MATERIAL DES SCHALS IN PROZENT, STEHT AUF DEM ETIKETT]',
   lieferzeit:'[LIEFERZEIT, ZUM BEISPIEL 5 WERKTAGE]'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
