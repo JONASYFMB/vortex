@@ -1,4 +1,4 @@
-// Belege, Einnahmen und Ausgaben. Nur für den Gründer.
+// Bestellungen, Belege und Schal-Zähler. Nur für den Gründer.
 window.vxSteuer=(db,H)=>{
 const $=i=>document.getElementById(i),{el,btn,sure,run,say,iso,de,card}=H,A=window.ANGABEN,NR=n=>'B-'+String(n).padStart(4,'0');
 const eur=x=>(x<0?'-':'')+Math.abs(x).toFixed(2).replace('.',',')+' €',zahl=t=>{const v=Number(String(t).trim().replace(/\s|€/g,'').replace(',','.'));return String(t).trim()&&v>0&&v<100000?Math.round(v*100)/100:null};
@@ -19,7 +19,7 @@ const nummer=async t=>{const c=db.doc('settings/belegnr'),s=await t.get(c),m=ord
 const bezahlt=o=>{const f=fehlt().filter(k=>['name','strasse','ort','umsatzsteuer'].includes(k));if(f.length)return say('Für einen Beleg fehlt noch der Verkäufer. Trag zuerst Name und Adresse des Erwachsenen in angaben.js ein.');wahl=o;$('bz-b').value=summe(o.text)?.toFixed(2).replace('.',',')||'';$('bz-d').value=$('bz-l').value=o.paidAt||iso(new Date());$('bz-a').value=/Zahlung: Bar/.test(o.text)?'Bar':'Überweisung';$('bz-m').textContent='';$('bzd').showModal()};
 $('bz-x').onclick=()=>$('bzd').close();
 $('bzf').onsubmit=async e=>{e.preventDefault();const b=zahl($('bz-b').value),o=wahl,d=$('bz-d').value,p=posten(o.text);if(!b)return $('bz-m').textContent='Der Betrag stimmt nicht. Schreib ihn zum Beispiel so: 14,90';if(d>iso(new Date()))return $('bz-m').textContent='Das Datum liegt in der Zukunft.';
- if(!p.length)return $('bz-m').textContent='In dieser Bestellung stehen keine Artikel. Trag den Verkauf unter „Steuer“ als Einnahme ein.';
+ if(!p.length)return $('bz-m').textContent='In dieser Bestellung stehen keine Artikel. Lösch sie und trag den Verkauf neu ein.';
  let nr;if(await run(()=>db.runTransaction(async t=>{const r=db.doc('orders/'+o.id),s=await t.get(r);if(!s.exists||s.data().beleg)throw{vx:'Dafür gibt es schon einen Beleg.'};const[n,z]=await nummer(t);nr=n;z();t.update(r,{paid:true,beleg:{nr:n,datum:d,lieferung:$('bz-l').value||d,betrag:b,art:$('bz-a').value,posten:p,kunde:feld(o.text,'Name'),von:verkaeufer(),ust:A.umsatzsteuer||''}})})))say('Beleg '+NR(nr)+' ist gespeichert. Gib ihn dem Käufer.');$('bzd').close()};
 // Automatik: Aus einer bezahlten Bestellung wird von selbst ein Beleg, sobald der Verkäufer eingetragen ist
 const zahlart=t=>{const z=feld(t,'Zahlung');return /^Bar/.test(z)?'Bar':z||'Online'},verkaeuferDa=()=>!fehlt().some(k=>['name','strasse','ort','umsatzsteuer'].includes(k)),geht=o=>verkaeuferDa()&&!widerruf(o)&&o.art!=='ausgabe'&&posten(o.text).length>0&&!!summe(o.text);
@@ -42,21 +42,20 @@ const bestellungen=()=>{const l=orders.filter(o=>o.art!=='ausgabe').sort((a,b)=>
  // Erledigte verschwinden aus der Liste und bleiben eingeklappt darunter, weil Belege aufgehoben werden müssen
  const alt=$('ord').querySelector('details')?.open,d=el('details','m');d.open=!!alt;d.append(el('summary','','Erledigte ('+weg.length+')'),...weg.map(karte));
  $('ord').replaceChildren(...(auf.length?auf.map(karte):[el('p','e','Keine offenen Bestellungen.')]),...(weg.length?[d]:[]))};
-// ---- Einnahmen und Ausgaben
-const buch=()=>orders.flatMap(o=>o.art==='ausgabe'?[{datum:o.datum,nr:'',was:o.text,ein:0,aus:o.betrag,bar:false,o}]:o.beleg?[{datum:o.beleg.datum,nr:NR(o.beleg.nr),was:o.beleg.posten.join('; '),ein:o.beleg.betrag,aus:0,bar:o.beleg.art==='Bar'},...(o.beleg.storno?[{datum:o.beleg.storno.datum,nr:NR(o.beleg.storno.nr),was:'Storno von '+NR(o.beleg.nr),ein:-o.beleg.betrag,aus:0,bar:o.beleg.art==='Bar'}]:[])]:o.paid&&!widerruf(o)&&summe(o.text)?[{datum:o.paidAt||o.sent,nr:'',was:posten(o.text).join('; ')||'Bestellung',ein:summe(o.text),aus:0,bar:zahlart(o.text)==='Bar',folgt:true}]:[]).sort((a,b)=>a.datum<b.datum?1:a.datum>b.datum?-1:a.nr<b.nr?1:-1);
-const steuer=()=>{const j=new Date().getFullYear(),alle=buch(),js=[...new Set([j,...alle.map(x=>+x.datum.slice(0,4))])].sort((a,b)=>b-a),s=$('st-j'),alt=s.value;s.replaceChildren(...js.map(x=>el('option','',x)));if(js.includes(+alt))s.value=alt;
- const l=alle.filter(x=>x.datum.startsWith(s.value)),sum=k=>Math.round(l.reduce((a,x)=>a+x[k],0)*100)/100,ein=sum('ein'),aus=sum('aus'),bar=Math.round(l.filter(x=>x.bar).reduce((a,x)=>a+x.ein,0)*100)/100;
- $('st-s').replaceChildren(...[['Einnahmen',ein],['Ausgaben',aus],['Gewinn',Math.round((ein-aus)*100)/100]].map(([n,v])=>{const d=el('div');d.append(el('span','',n),el('b','',eur(v)));return d}));
- $('st-w').textContent=ein>50000?'Achtung: Bei 55.000 € Umsatz endet die Umsatzsteuerbefreiung für Kleinunternehmer. Sprich jetzt mit dem Finanzamt.':ein>15000&&bar>7500?'Achtung: Du bist über 15.000 € Umsatz und 7.500 € Barumsatz. Dann braucht der Verkäufer eine Registrierkasse.':'';const ohne=orders.filter(o=>o.paid&&!o.beleg&&!widerruf(o)).length;if(ohne)$('st-w').textContent+=($('st-w').textContent?' ':'')+(ohne===1?'1 bezahlte Bestellung hat':ohne+' bezahlte Bestellungen haben')+' noch keinen Beleg. '+(verkaeuferDa()?'Erstelle ihn bei „Bestellungen“.':'Er entsteht von selbst, sobald in angaben.js der Verkäufer steht.');
- $('st-i').textContent='Umsatzsteuer: '+(!/Kleinunternehmer/.test(A.umsatzsteuer||'')?'Frag den Steuerberater, hier wird sie nicht berechnet.':ein<=55000?'keine, solange der ganze Umsatz des Verkäufers im Jahr höchstens 55.000 € ist.':'Grenze überschritten, bitte sofort zum Finanzamt.')+' Einkommensteuer: Der Verkäufer zählt den Gewinn von '+eur(Math.round((ein-aus)*100)/100)+' zu seinem anderen Einkommen dazu.'+(ein-aus>730?' Hat er auch einen Job, kann jetzt eine Steuererklärung nötig sein (Grenze 730 € im Jahr).':'')+' Stand 2026, ohne Gewähr.';
- $('st-l').replaceChildren(...(l.length?l.map(x=>card([el('h3','',eur(x.ein||-x.aus)),el('p','',de(x.datum)+(x.nr?', '+x.nr:x.folgt?', Beleg folgt':', Ausgabe')+'\n'+x.was)],x.o?[sure('Löschen',()=>run(()=>db.doc('orders/'+x.o.id).delete(),'Ausgabe gelöscht.'))]:[])):[el('p','e','Noch keine Einträge in diesem Jahr.')]));$('st-c').disabled=!l.length};
-$('st-j').onchange=steuer;
-$('st-c').onclick=()=>{const q=t=>'"'+String(t).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"',z=x=>x.toFixed(2).replace('.',','),l=buch().filter(x=>x.datum.startsWith($('st-j').value)).reverse(),t='\ufeff'+['Datum;Belegnummer;Beschreibung;Einnahme;Ausgabe;Bar',...l.map(x=>[de(x.datum),x.nr,q(x.was),x.ein?z(x.ein):'',x.aus?z(x.aus):'',x.ein?(x.bar?'ja':'nein'):''].join(';'))].join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.href=u;a.download='VORTEX_Steuer_'+$('st-j').value+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
-$('ei-d').value=iso(new Date());
-$('eif').onsubmit=async e=>{e.preventDefault();const b=zahl($('ei-b').value),d=$('ei-d').value,w=$('ei-w').value.trim().replace(/\s*\n\s*/g,', ');if(!b)return say('Der Betrag stimmt nicht. Schreib ihn zum Beispiel so: 14,90');if(d>iso(new Date()))return say('Das Datum liegt in der Zukunft.');const id=crypto.randomUUID(),aus=$('ei-a').value==='aus';
- const x=aus?{art:'ausgabe',text:w,betrag:b,datum:d,sent:d,done:true}:{text:'Bestellung bei VORTEX\n1 × '+w+': '+eur(b)+'\nGesamt: '+eur(b)+'\nZahlung: '+($('ei-a').value==='ein'?'Bar bei Übergabe':'Stripe oder Bankkonto'),sent:d,done:true,paid:true,paidAt:d};
- if(!await run(()=>db.doc('orders/'+id).set(x),aus?'Ausgabe gespeichert. Heb die Rechnung 7 Jahre auf.':'Einnahme gespeichert.'))return;$('ei-w').value=$('ei-b').value=''};
+// ---- Schal-Zähler: zählt bezahlte Schals im laufenden Jahr, stornierte nicht
+const ZIEL=3333,GEWINN=3;let preis=10;
+const schals=o=>posten(o.text).reduce((a,z)=>{const m=z.match(/^(\d+) × .*schal/i);return a+(m?+m[1]:0)},0);
+const zaehler=()=>{const j=String(new Date().getFullYear()),l=orders.filter(o=>o.art!=='ausgabe'&&!widerruf(o)&&(o.paid||o.beleg)&&!o.beleg?.storno&&(o.beleg?.datum||o.paidAt||o.sent||'').startsWith(j)),n=l.reduce((a,o)=>a+schals(o),0),g=n*GEWINN,geld=f=>l.filter(f).reduce((a,o)=>a+(o.beleg?.betrag||summe(o.text)||0),0),ein=geld(()=>true),bar=geld(o=>(o.beleg?.art||zahlart(o.text))==='Bar'),t=x=>x.toLocaleString('de-AT').replace(/\s/g,'.');
+ $('sz-j').textContent='Verkauft im Jahr '+j;$('sz-n').textContent=t(n)+' / '+t(ZIEL);$('sz-b').value=Math.min(n,ZIEL);$('sz-g').textContent='Gewinn: '+t(g)+' € ('+GEWINN+' € pro Schal)';
+ const w=[];if(n>=ZIEL)w.push('STEUER-WARNUNG: '+t(ZIEL)+' Schals sind erreicht. Verkauf erst weiter, wenn der Verkäufer mit dem Finanzamt gesprochen hat.');
+ if(ein>50000)w.push('Bei 55.000 € Umsatz endet die Umsatzsteuerbefreiung. Sofort mit dem Finanzamt reden.');
+ if(ein>15000&&bar>7500)w.push('Der Verkäufer braucht jetzt eine Registrierkasse.');
+ if(g>6613.2)w.push('Der Gewinn ist über 6.613,20 €. Der Verkäufer muss sich bei der Sozialversicherung (SVS) melden.');
+ if(g>730)w.push('Der Gewinn ist über 730 €. Hat der Verkäufer auch einen Job, muss er eine Steuererklärung machen.');
+ $('sz-w').hidden=!w.length;$('sz-w').textContent=w.join('\n\n')};
+db.doc('products/schal').onSnapshot(d=>{const p=d.exists?d.data():{};if(typeof p.p==='number'&&p.p>0)preis=p.p},()=>{});
+$('sz-p').replaceWith(Object.assign(sure('1 Schal bar verkauft',()=>{const d=iso(new Date()),e=eur(preis);return run(()=>db.doc('orders/'+crypto.randomUUID()).set({text:'Bestellung bei VORTEX\n1 × Fanschal „Einebeissen“: '+e+'\nGesamt: '+e+'\nZahlung: Bar bei Übergabe',sent:d,done:true,paid:true,paidAt:d}),'1 Schal dazugezählt.')},'Wirklich dazuzählen?'),{id:'sz-p',className:'go'}));
 // ---- Shop öffnen geht erst, wenn alle Pflichtangaben in angaben.js stehen
 const bereit=()=>!fehlt().length;
-H.neu();steuer();
-return{bereit,fehlt:()=>fehlt().length,draw:a=>{orders=a;bestellungen();steuer();nachholen()}}};
+H.neu();zaehler();
+return{bereit,fehlt:()=>fehlt().length,draw:a=>{orders=a;bestellungen();zaehler();nachholen()}}};
