@@ -23,6 +23,6 @@ VORTEX WEBSITE: AKTUALISIERUNG
    - Er lässt sich erst öffnen, wenn in angaben.js alle
      Pflichtangaben stehen. Trag nur ein, was wirklich stimmt.
    - Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da".
-     Beleg und Schal-Zähler laufen dann von selbst.
+     Beleg und Verkaufs-Zähler laufen dann von selbst.
    - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
-   - Unter "Schals" siehst du, wie viele verkauft sind. Heb Rechnungen 7 Jahre auf.
+   - Unter "Zähler" siehst du, wie viele verkauft sind. Heb Rechnungen 7 Jahre auf.

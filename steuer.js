@@ -1,4 +1,4 @@
-// Bestellungen, Belege und Schal-Zähler. Nur für den Gründer.
+// Bestellungen, Belege und Verkaufs-Zähler. Nur für den Gründer.
 window.vxSteuer=(db,H)=>{
 const $=i=>document.getElementById(i),{el,btn,sure,run,say,iso,de,card}=H,A=window.ANGABEN,NR=n=>'B-'+String(n).padStart(4,'0');
 const eur=x=>(x<0?'-':'')+Math.abs(x).toFixed(2).replace('.',',')+' €',zahl=t=>{const v=Number(String(t).trim().replace(/\s|€/g,'').replace(',','.'));return String(t).trim()&&v>0&&v<100000?Math.round(v*100)/100:null};
@@ -42,20 +42,26 @@ const bestellungen=()=>{const l=orders.filter(o=>o.art!=='ausgabe').sort((a,b)=>
  // Erledigte verschwinden aus der Liste und bleiben eingeklappt darunter, weil Belege aufgehoben werden müssen
  const alt=$('ord').querySelector('details')?.open,d=el('details','m');d.open=!!alt;d.append(el('summary','','Erledigte ('+weg.length+')'),...weg.map(karte));
  $('ord').replaceChildren(...(auf.length?auf.map(karte):[el('p','e','Keine offenen Bestellungen.')]),...(weg.length?[d]:[]))};
-// ---- Schal-Zähler: zählt bezahlte Schals im laufenden Jahr, stornierte nicht
-const ZIEL=3333,GEWINN=3;let preis=10;
-const schals=o=>posten(o.text).reduce((a,z)=>{const m=z.match(/^(\d+) × .*schal/i);return a+(m?+m[1]:0)},0);
-const zaehler=()=>{const j=String(new Date().getFullYear()),l=orders.filter(o=>o.art!=='ausgabe'&&!widerruf(o)&&(o.paid||o.beleg)&&!o.beleg?.storno&&(o.beleg?.datum||o.paidAt||o.sent||'').startsWith(j)),n=l.reduce((a,o)=>a+schals(o),0),g=n*GEWINN,geld=f=>l.filter(f).reduce((a,o)=>a+(o.beleg?.betrag||summe(o.text)||0),0),ein=geld(()=>true),bar=geld(o=>(o.beleg?.art||zahlart(o.text))==='Bar'),t=x=>x.toLocaleString('de-AT').replace(/\s/g,'.');
- $('sz-j').textContent='Verkauft im Jahr '+j;$('sz-n').textContent=t(n)+' / '+t(ZIEL);$('sz-b').value=Math.min(n,ZIEL);$('sz-g').textContent='Gewinn: '+t(g)+' € ('+GEWINN+' € pro Schal)';
- const w=[];if(n>=ZIEL)w.push('STEUER-WARNUNG: '+t(ZIEL)+' Schals sind erreicht. Verkauf erst weiter, wenn der Verkäufer mit dem Finanzamt gesprochen hat.');
+// ---- Verkaufs-Zähler: zählt bezahlte Sachen im laufenden Jahr von selbst, stornierte nicht.
+// Ziel, Gewinn und Korrektur stehen in orders/zaehler, weil nur der Gründer das lesen darf.
+let Z={};const wert=(k,s)=>typeof Z[k]==='number'?Z[k]:s,ART=['schal','sticker','anderes'],NAME={schal:'Schals',sticker:'Sticker',anderes:'Andere'},jahr=()=>String(new Date().getFullYear());
+const gewinn=k=>wert('g_'+k,{schal:3,sticker:1,anderes:0}[k]),plus=k=>Z.jahr===jahr()?wert('k_'+k,0):0,ziel=()=>wert('ziel',3333),t=x=>x.toLocaleString('de-AT',{maximumFractionDigits:2}).replace(/\s/g,'.');
+const verkauft=()=>orders.filter(o=>o.art!=='ausgabe'&&!widerruf(o)&&(o.paid||o.beleg)&&!o.beleg?.storno&&(o.beleg?.datum||o.paidAt||o.sent||'').startsWith(jahr()));
+const zaehlen=l=>{const n={schal:0,sticker:0,anderes:0};for(const o of l)for(const z of posten(o.text)){const m=z.match(/^(\d+) × (.+)$/);if(m)n[/schal/i.test(m[2])?'schal':/sticker/i.test(m[2])?'sticker':'anderes']+=+m[1]}return n};
+const zaehler=()=>{const l=verkauft(),a=zaehlen(l),n=Object.fromEntries(ART.map(k=>[k,Math.max(0,a[k]+plus(k))])),alle=ART.reduce((x,k)=>x+n[k],0),g=Math.round(ART.reduce((x,k)=>x+n[k]*gewinn(k),0)*100)/100,geld=f=>l.filter(f).reduce((x,o)=>x+(o.beleg?.betrag||summe(o.text)||0),0),ein=geld(()=>true)+Math.max(0,plus('schal'))*10+Math.max(0,plus('sticker'))*2,bar=geld(o=>(o.beleg?.art||zahlart(o.text))==='Bar');
+ $('sz-j').textContent='Verkauft im Jahr '+jahr();$('sz-n').textContent=t(alle)+' / '+t(ziel());$('sz-b').max=ziel();$('sz-b').value=Math.min(alle,ziel());$('sz-g').textContent='Gewinn: '+t(g)+' €';
+ $('sz-l').textContent=ART.filter(k=>k!=='anderes'||n[k]).map(k=>NAME[k]+': '+t(n[k])+' × '+t(gewinn(k))+' € = '+t(Math.round(n[k]*gewinn(k)*100)/100)+' €').join('\n');
+ const w=[];if(alle>=ziel())w.push('STEUER-WARNUNG: '+t(ziel())+' Sachen sind erreicht. Verkauf erst weiter, wenn der Verkäufer mit dem Finanzamt gesprochen hat.');
  if(ein>50000)w.push('Bei 55.000 € Umsatz endet die Umsatzsteuerbefreiung. Sofort mit dem Finanzamt reden.');
  if(ein>15000&&bar>7500)w.push('Der Verkäufer braucht jetzt eine Registrierkasse.');
  if(g>6613.2)w.push('Der Gewinn ist über 6.613,20 €. Der Verkäufer muss sich bei der Sozialversicherung (SVS) melden.');
  if(g>730)w.push('Der Gewinn ist über 730 €. Hat der Verkäufer auch einen Job, muss er eine Steuererklärung machen.');
- $('sz-w').hidden=!w.length;$('sz-w').textContent=w.join('\n\n')};
-db.doc('products/schal').onSnapshot(d=>{const p=d.exists?d.data():{};if(typeof p.p==='number'&&p.p>0)preis=p.p},()=>{});
-$('sz-p').replaceWith(Object.assign(sure('1 Schal bar verkauft',()=>{const d=iso(new Date()),e=eur(preis);return run(()=>db.doc('orders/'+crypto.randomUUID()).set({text:'Bestellung bei VORTEX\n1 × Fanschal „Einebeissen“: '+e+'\nGesamt: '+e+'\nZahlung: Bar bei Übergabe',sent:d,done:true,paid:true,paidAt:d}),'1 Schal dazugezählt.')},'Wirklich dazuzählen?'),{id:'sz-p',className:'go'}));
+ $('sz-w').hidden=!w.length;$('sz-w').textContent=w.join('\n\n');
+ $('sz-ab').hidden=!n.anderes;if(!$('sz-f').contains(document.activeElement)){$('sz-z').value=ziel();for(const k of ART){$('sz-g-'+k).value=t(gewinn(k)).replace('.','');if(k!=='anderes')$('sz-n-'+k).value=n[k]}}};
+$('sz-f').onsubmit=async e=>{e.preventDefault();const m=x=>$('sz-m').textContent=x,ganz=i=>/^\d{1,6}$/.test($(i).value.trim())?+$(i).value.trim():null,z=ganz('sz-z'),d={art:'zaehler',jahr:jahr(),ziel:z};if(!z)return m('Das Ziel muss eine ganze Zahl sein, zum Beispiel 3333.');
+ const a=zaehlen(verkauft());for(const k of ART){const x=$('sz-g-'+k).value.trim().replace(',','.'),v=Number(x);if(!x||!(v>=0&&v<1000))return m('Der Gewinn stimmt nicht. Schreib ihn zum Beispiel so: 3 oder 1,50');d['g_'+k]=Math.round(v*100)/100;if(k==='anderes')continue;const n=ganz('sz-n-'+k);if(n===null)return m('Die Anzahl muss eine ganze Zahl sein.');d['k_'+k]=n-a[k]}
+ document.activeElement?.blur();if(await run(()=>db.doc('orders/zaehler').set(d)))m('Gespeichert. Neue Verkäufe zählen weiter von selbst dazu.');else m('Speichern hat nicht geklappt. Bitte versuch es noch einmal.')};
 // ---- Shop öffnen geht erst, wenn alle Pflichtangaben in angaben.js stehen
 const bereit=()=>!fehlt().length;
 H.neu();zaehler();
-return{bereit,fehlt:()=>fehlt().length,draw:a=>{orders=a;bestellungen();zaehler();nachholen()}}};
+return{bereit,fehlt:()=>fehlt().length,draw:a=>{Z=a.find(o=>o.id==='zaehler')||{};orders=a.filter(o=>o.id!=='zaehler');bestellungen();zaehler();nachholen()}}};
