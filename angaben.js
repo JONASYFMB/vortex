@@ -27,7 +27,7 @@ window.ANGABEN={
   sicherheit:'Keine besonderen Hinweise laut Hersteller',
   sicherheitSticker:'Keine besonderen Hinweise laut Hersteller',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
-  material:'[MATERIAL DES SCHALS IN PROZENT, STEHT AUF DEM ETIKETT]',
+  material:'Polyacryl (Acrylgarn laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)

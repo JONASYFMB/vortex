@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=7"></script><script src="angaben.js?v=9"></script>
+<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=7"></script><script src="angaben.js?v=10"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -69,7 +69,7 @@ vx.show();
 <script>{
 // Preise und Größen hier ändern
 const D=[
-{id:'schal',n:'Fanschal „Einebeissen“',t:'Gestrickter HDC-Schal mit Totenkopf in der Mitte und dunkelgrünen Fransen. Mit Logo des SK Rapid.',p:10,img:'schal-foto.jpg'},
+{id:'schal',n:'Fanschal „Einebeissen“',t:'Gestrickter HDC-Schal mit Totenkopf in der Mitte und dunkelgrünen Fransen, 115 × 14 cm. Mit Logo des SK Rapid.',p:10,img:'schal-foto.jpg'},
 {id:'sticker',n:'Sticker, 12 × 10 cm',t:'Papiersticker mit dem Einebeissen-Motiv und Logo des SK Rapid. Preis pro Stück.',p:2,bg:'#d9202e'}];
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
