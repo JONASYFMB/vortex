@@ -15,8 +15,9 @@ window.ANGABEN={
   gewerbe:'[WORTLAUT DES GEWERBES]',
   behoerde:'[GEWERBEBEHÖRDE, ZUM BEISPIEL BEZIRKSHAUPTMANNSCHAFT]',
   kammer:'[WIRTSCHAFTSKAMMER DES BUNDESLANDES]',
-  // Kleinunternehmer brauchen meistens keine UID-Nummer, dann leer lassen
-  uid:'',
+  // UID-Nummer vom Finanzamt, sieht so aus: ATU12345678. Kleinunternehmer haben meistens keine, dann so lassen.
+  // Niemals eine erfinden oder die von jemand anderem nehmen!
+  uid:'keine (Kleinunternehmer)',
   // Stimmt nur, wenn der Verkäufer Kleinunternehmer ist. Sonst vorher mit dem Finanzamt klären.
   umsatzsteuer:'Umsatzsteuerbefreit – Kleinunternehmer gem. § 6 Abs. 1 Z 27 UStG',
   // Wer hat die Sachen hergestellt? Name, Postadresse und E-Mail. Steht auf der Rechnung oder beim Hersteller auf der Webseite.

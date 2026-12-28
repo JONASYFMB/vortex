@@ -8,7 +8,7 @@ const posten=t=>t.split('\n').filter(z=>/^\d+ × .+: [\d.,]+ €$/.test(z)||/^Ve
 const summe=t=>{const m=feld(t,'Gesamt').match(/[\d,]+/);return m?zahl(m[0]):null};
 const widerruf=o=>/^WIDERRUF\n/.test(o.text||'');
 const mail=(an,betreff,text)=>{location.href='mailto:'+encodeURIComponent(an)+'?subject='+encodeURIComponent(betreff)+'&body='+encodeURIComponent(text)};
-const verkaeufer=()=>[A.name,A.strasse,A.ort+', Österreich','E-Mail: '+A.mail].join('\n');
+const verkaeufer=()=>[A.name,A.strasse,A.ort+', Österreich','E-Mail: '+A.mail,...(/^ATU\d{8}$/.test((A.uid||'').replace(/\s/g,''))?['UID-Nummer: '+A.uid]:[])].join('\n');
 const fehlt=()=>window.ANGABEN_FEHLT();
 // ---- Beleg
 const belegText=(b,storno)=>{const s=storno?b.storno:b;return[(storno?'STORNO ':'')+'BELEG '+NR(s.nr),'','Verkäufer:',b.von,'','Ausgestellt am: '+de(s.datum),...(storno?['Storniert Beleg '+NR(b.nr)+' vom '+de(b.datum)]:['Tag der Lieferung: '+de(b.lieferung)]),...(b.kunde?['Kunde: '+b.kunde]:[]),'',...b.posten,'',(storno?'Zurückgezahlt: ':'Gesamt: ')+eur(b.betrag),(storno?'Ursprünglich bezahlt: ':'Bezahlt: ')+b.art,...(b.ust?['',b.ust+'.']:[])].join('\n')};

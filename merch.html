@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=7"></script><script src="angaben.js?v=4"></script>
+<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=7"></script><script src="angaben.js?v=5"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -36,7 +36,7 @@ article p{color:#33463b;margin:4px 0 12px}.row{margin-top:auto;display:flex;flex
 .row select{min-height:48px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif;padding:0 10px;color-scheme:light}.eg{font-size:15px;color:#33463b;margin-top:8px}
 </style>
 <section class="band" id="zu"><div class="in"><h2>Der Shop ist geschlossen</h2><p>Im Moment gibt es hier nichts zu kaufen.</p><p style="margin-top:14px"><a href="index.html">Zum Club</a></p></div></section>
-<section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Auf dem echten Schal und auf den Stickern ist auch das Logo des SK Rapid. Auf den Bildern ist es nicht zu sehen. Das ist kein offizielles Merch des SK Rapid.</p><p class="eg">Alle Preise sind Endpreise in Euro. <span data-a="umsatzsteuer"></span>. <span id="zahl"></span></p><div id="list"></div></div></section>
+<section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Auf dem echten Schal und auf den Stickern ist auch das Logo des SK Rapid. Auf den Bildern ist es nicht zu sehen. Das ist kein offizielles Merch des SK Rapid.</p><p class="eg">Alle Preise sind Endpreise in Euro. <span data-a="umsatzsteuer"></span>. UID-Nummer: <span data-a="uid"></span>. <span id="zahl"></span></p><div id="list"></div></div></section>
 <style>
 #korb{background:var(--bg)}#korb[hidden]{display:none}.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px;margin-top:22px}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:2px solid #ffffff40}.q{display:flex;align-items:center;gap:4px}.q button{width:44px;height:44px;border:2px solid #fff;border-radius:50%;background:none;color:#fff;font:600 20px Outfit,sans-serif;cursor:pointer}.q span{min-width:28px;text-align:center}
