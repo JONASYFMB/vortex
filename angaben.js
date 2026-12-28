@@ -19,11 +19,15 @@ window.ANGABEN={
   uid:'',
   // Stimmt nur, wenn der Verkäufer Kleinunternehmer ist. Sonst vorher mit dem Finanzamt klären.
   umsatzsteuer:'Umsatzsteuerbefreit – Kleinunternehmer gem. § 6 Abs. 1 Z 27 UStG',
-  // Wer hat Schal und Sticker hergestellt? Name, Postadresse und E-Mail
-  hersteller:'[HERSTELLER VON SCHAL UND STICKERN: NAME, ADRESSE, E-MAIL]',
+  // Wer hat die Sachen hergestellt? Name, Postadresse und E-Mail. Steht auf der Rechnung oder beim Hersteller auf der Webseite.
+  hersteller:'[HERSTELLER DES SCHALS: NAME, ADRESSE, E-MAIL]',
+  herstellerSticker:'[HERSTELLER DER STICKER: NAME, ADRESSE, E-MAIL]',
+  // Frag die Hersteller nach Warnhinweisen. Haben sie keine: 'Keine besonderen Hinweise laut Hersteller'
+  sicherheit:'[WARNHINWEISE LAUT HERSTELLER ZUM SCHAL]',
+  sicherheitSticker:'[WARNHINWEISE LAUT HERSTELLER ZU DEN STICKERN]',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'[MATERIAL DES SCHALS IN PROZENT]',
   lieferzeit:'[LIEFERZEIT, ZUM BEISPIEL 5 WERKTAGE]'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
-window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','material','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
+window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});

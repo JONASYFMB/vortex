@@ -7,10 +7,10 @@ miss(list,msg){for(const[i,n]of list){const e=document.getElementById(i),bad=!e.
 async send(sub,text,from,btn,msg,rec){
  if(!this.auto){const q=encodeURIComponent,box=(t,h)=>{const a=document.createElement('a');a.className='btn';a.style.margin='0 8px 8px 0';a.textContent=t;a.href=h;a.target='_blank';a.rel='noopener';return a},cp=(t,v)=>{const b=document.createElement('button');b.type='button';b.className='btn';b.style.cssText='margin:0 8px 8px 0;background:#0a130e';b.textContent=t;b.onclick=async()=>{try{await navigator.clipboard.writeText(v);b.textContent='Kopiert'}catch{b.textContent='Kopieren blockiert'}setTimeout(()=>b.textContent=t,2000)};return b},p=t=>{const e=document.createElement('span');e.style.cssText='display:block;margin:6px 0 10px';e.textContent=t;return e};
  msg.replaceChildren(p('Fast fertig! Womit möchtest du die Nachricht schicken?'),box('Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+q(this.to)+'&su='+q(sub)+'&body='+q(text)),box('Andere Mail-App','mailto:'+q(this.to)+'?subject='+q(sub)+'&body='+q(text)),p('Öffnet sich nichts? Kopiere beides und schreib selbst eine E-Mail:'),cp('Adresse kopieren',this.to),cp('Nachricht kopieren',text),p('Deine Nachricht ist erst verschickt, wenn du in der E-Mail auf Senden tippst.'));msg.scrollIntoView({block:'center'});return}
- btn.disabled=true;msg.textContent='Wird gesendet …';let saved=false,mailed=false;
+ btn.disabled=true;msg.textContent='Wird gesendet …';let saved=false;
  if(this.base)try{const db=await window.claude.use('db');await Promise.race([db.doc(rec.c+'/'+crypto.randomUUID()).set(rec.d),new Promise((_,n)=>setTimeout(n,12000))]);saved=true}catch{}
- try{const r=await fetch('https://formsubmit.co/ajax/'+encodeURIComponent(this.to),{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(saved?{_subject:sub,Nachricht:'Neuer Eintrag. Öffne den Bereich Ersteller, um ihn zu sehen.'}:{_subject:sub,_template:'box',email:from,Nachricht:text})}),d=await r.json();mailed=r.ok&&String(d.success)==='true'}catch{}
- msg.textContent=saved||mailed?'Danke! Deine Nachricht ist beim Gründer angekommen.':'Das Senden hat nicht geklappt. Kopiere den Text und schick ihn an '+this.to+'.';
+ if(!saved){btn.disabled=false;const alt=this.auto;this.auto=false;this.send(sub,text,from,btn,msg,rec);this.auto=alt;msg.firstChild.textContent='Die Datenbank ist gerade nicht erreichbar. Schick deine Nachricht bitte per E-Mail:';return false}
+ msg.textContent='Danke! Deine Nachricht ist beim Gründer angekommen.';
  setTimeout(()=>btn.disabled=false,4000)}};
 vx.show();
 (async()=>{const ok=s=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s),db=await window.claude?.use?.('db');if(!db)return;
@@ -173,7 +173,7 @@ draw();
   if(ib){let m=0;if(/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(ib))for(const c of(ib.slice(4)+ib.slice(0,4)).replace(/[A-Z]/g,c=>c.charCodeAt(0)-55))m=(m*10+ +c)%97;if(m!==1||(ib.startsWith('AT')&&ib.length!==20))return $('pg').textContent='Diese IBAN stimmt nicht. Kopiere sie am besten direkt aus deiner Bank-App.';if(!/\S+\s+\S+/.test(h))return $('pg').textContent='Trag Vor- und Nachnamen ein, genau wie bei der Bank. Sonst warnt die Bank deine Käufer.'}
   if(((n||ib)&&!t)||(t&&!(v>=0&&v<200)))return $('pg').textContent='Trag auch die Versandkosten ein, zum Beispiel 4,90. Kostenlos ist 0.';
   try{await db.doc('settings/pay').set({online:true,paypal:n,iban:ib,inhaber:ib?h:'',versand:t?Math.round(v*100)/100:0,...(ts?{versandS:Math.round(vs*100)/100}:{})});$('pn').value=n;$('pg').textContent='Gespeichert.'}catch{$('pg').textContent='Speichern hat nicht geklappt. Bitte versuch es noch einmal.'}};
- $('ef').onsubmit=async e=>{e.preventDefault();const m=$('em').value.trim();try{await db.doc('settings/contact').set({mail:m});$('eg').textContent='Gespeichert. Schick jetzt eine Testbestellung und bestätige die erste E-Mail von FormSubmit.'}catch{$('eg').textContent='Speichern hat nicht geklappt. Bitte versuch es noch einmal.'}};
+ $('ef').onsubmit=async e=>{e.preventDefault();const m=$('em').value.trim();try{await db.doc('settings/contact').set({mail:m});$('eg').textContent='Gespeichert.'}catch{$('eg').textContent='Speichern hat nicht geklappt. Bitte versuch es noch einmal.'}};
  sub('orders',a=>orders=a)})();
 
 const tabs=[...document.querySelectorAll('#tabs button')],tab=n=>{for(const b of tabs)b.setAttribute('aria-pressed',b.dataset.t===n);for(const s of document.querySelectorAll('#x-in [data-s]'))s.hidden=s.dataset.s!==n;if(fresh)say('')};
