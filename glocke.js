@@ -14,7 +14,7 @@ window.vxGlockeAn=(db,st,run,sure,say)=>{const $=i=>document.getElementById(i),M
  const roh=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),b64=x=>btoa(String.fromCharCode(...new Uint8Array(x)));
  const daten=s=>{const j=s.toJSON();return{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth}};
  // Gerät mit genau den gewählten Arten an- oder abmelden
- const melden=async()=>{const w=wahl();let r,s;try{await navigator.serviceWorker.register('sw.js');r=await navigator.serviceWorker.ready;s=await r.pushManager.getSubscription()}catch(e){throw new Fehler('Der Browser konnte die Benachrichtigung nicht vorbereiten ('+e.name+').')}
+ const melden=async()=>{const w=wahl();let r,s;try{await navigator.serviceWorker.register('sw.js');try{await(await caches.open('vortex')).put('seite',new Response(location.pathname.endsWith('/manager.html')?'manager.html':'ersteller.html'))}catch{}r=await navigator.serviceWorker.ready;s=await r.pushManager.getSubscription()}catch(e){throw new Fehler('Der Browser konnte die Benachrichtigung nicht vorbereiten ('+e.name+').')}
   if(!w.length){if(s){if(url)await frag({t:'geraet',token:await token(),sub:daten(s),arten:[]}).catch(()=>{});await s.unsubscribe()}return null}
   const k=roh((await frag({t:'key'})).k);if(s&&(!s.options?.applicationServerKey||b64(s.options.applicationServerKey)!==b64(k))){await s.unsubscribe();s=null}
   if(!s)try{s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}catch(e){throw new Fehler('Der Browser erlaubt keine Push-Nachrichten ('+e.name+'). Nimm Chrome und kein privates Fenster. Im Browser Brave musst du „Google-Dienste für Push-Nachrichten“ einschalten.')}
@@ -28,7 +28,7 @@ window.vxGlockeAn=(db,st,run,sure,say)=>{const $=i=>document.getElementById(i),M
  const zeig=()=>{const w=wahl();$('g-s').hidden=!!url||st<9;$('g-w').hidden=!!url||st===9;$('g-n').hidden=geht||!url;$('g-l').hidden=!url||!geht;$('g-aus').hidden=!url||st<9;$('g-ok').disabled=busy;
   $('g-l').replaceChildren(...Object.entries(ART).map(([a,t])=>{const d=document.createElement('div'),h=document.createElement('h3'),p=document.createElement('p'),b=document.createElement('div'),e=w.includes(a);d.style.marginTop='24px';h.textContent=t;p.textContent=e?'Auf diesem Gerät eingeschaltet.':'Auf diesem Gerät ausgeschaltet.';b.className='b';b.style.marginTop='10px';
    b.append(knopf(e?'Ausschalten':'Einschalten',()=>um(a),!e));if(e)b.append(knopf('Test schicken',()=>test(a)));d.append(h,p,b);return d}))};
- $('g-n').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Am iPhone geht das so: Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Öffne den Ersteller danach über das neue Symbol und komm hierher zurück.':'Dieser Browser kann das nicht. Öffne die Seite in Chrome.';
+ $('g-n').textContent=/iPhone|iPad/.test(navigator.userAgent)?'Am iPhone geht das so: Tippe in Safari auf Teilen und dann auf „Zum Home-Bildschirm“. Öffne die Seite danach über das neue Symbol und komm hierher zurück.':'Dieser Browser kann das nicht. Öffne die Seite in Chrome.';
  if(st===9){fetch('push-script.txt',{cache:'no-store'}).then(x=>x.ok?x.text():'').then(t=>{code=t;$('g-c').disabled=!t}).catch(()=>{});
   $('g-c').onclick=async()=>{try{await navigator.clipboard.writeText(code);say('Code kopiert. Mach jetzt mit Schritt 2 weiter.')}catch{say('Kopieren wurde blockiert. Versuch es noch einmal.')}};
   $('g-o').onclick=()=>window.open('https://script.google.com/home/projects/create','_blank','noopener');

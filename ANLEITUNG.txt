@@ -26,3 +26,7 @@ VORTEX WEBSITE: AKTUALISIERUNG
      Beleg und Verkaufs-Zähler laufen dann von selbst.
    - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
    - Unter "Zähler" siehst du, wie viele verkauft sind. Heb Rechnungen 7 Jahre auf.
+
+MANAGER-SEITE
+manager.html ist die eigene Seite für Manager (3 Sterne). Sie wird aus ersteller.html gebaut:
+Nach Änderungen an ersteller.html einmal "python3 manager-bauen.py" ausführen.
