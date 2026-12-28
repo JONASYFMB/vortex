@@ -25,10 +25,10 @@ window.ANGABEN={
   herstellerSticker:'Ultras Mariusz Nowak (Ultrasshop.com), ul. Ogrodowa 167, 33-300 Nowy Sącz, Polen, contact@ultrasshop.com',
   // Frag die Hersteller nach Warnhinweisen. Haben sie keine: 'Keine besonderen Hinweise laut Hersteller'
   sicherheit:'Keine besonderen Hinweise laut Hersteller',
-  sicherheitSticker:'[WARNHINWEISE LAUT HERSTELLER ZU DEN STICKERN]',
+  sicherheitSticker:'Keine besonderen Hinweise laut Hersteller',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'[MATERIAL DES SCHALS IN PROZENT, STEHT AUF DEM ETIKETT]',
-  lieferzeit:'[LIEFERZEIT, ZUM BEISPIEL 5 WERKTAGE]'
+  lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
 window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
