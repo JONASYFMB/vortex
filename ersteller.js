@@ -29,11 +29,13 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pic=p=>/^\/_blob\/[\w-]+$|^data:image\/jpeg;base64,[\w+/=]+$/.test(p.img||'')?p.img:p.img&&/^[\w.-]+$/.test(p.img)?'img/'+p.img:'';
 const thumb=p=>pic(p)?`<img src="${pic(p)}" alt="${esc(p.n)}">`:art[p.id]?`<svg viewBox="0 0 400 300" aria-hidden="true">${art[p.id]}</svg>`:'<img src="img/design.jpg" alt="Einebeissen-Motiv">';
 let P=D,owner=false,sdb=null,edit=null;
+// Feste Artikelnummer, bleibt auch gleich, wenn Name oder Preis geändert werden
+const artnr=p=>({schal:'VX-001',sticker:'VX-002'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
 const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
 $('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p><div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button></div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
 for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];
 $('hint').hidden=!P.some(p=>D.includes(p));
-$('x-prod').innerHTML=P.map(p=>`<div class="c"><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><div><h3>${esc(p.n)}</h3><p>${eur(p.p)}${p.s?.length?', Größen: '+esc(p.s.join(', ')):''}</p><div class="b" style="margin-top:8px"><button type="button" data-edit="${esc(p.id)}">Bearbeiten</button><button type="button" data-del="${esc(p.id)}">Löschen</button></div></div></div>`).join('')||'<p class="e">Noch keine Produkte.</p>'};
+$('x-prod').innerHTML=P.map(p=>`<div class="c"><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><div><h3>${esc(p.n)}</h3><p>${artnr(p)}, ${eur(p.p)}${p.s?.length?', Größen: '+esc(p.s.join(', ')):''}</p><div class="b" style="margin-top:8px"><button type="button" data-edit="${esc(p.id)}">Bearbeiten</button><button type="button" data-del="${esc(p.id)}">Löschen</button></div></div></div>`).join('')||'<p class="e">Noch keine Produkte.</p>'};
 list();
 let cart={};
 const lines=()=>Object.entries(cart).map(([k,q])=>{const[id,s]=k.split('|'),p=P.find(x=>x.id===id);return p&&{k,q,p,name:p.n+(s?', Größe '+s:'')}}).filter(Boolean);
