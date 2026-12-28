@@ -21,10 +21,10 @@ window.ANGABEN={
   // Stimmt nur, wenn der Verkäufer Kleinunternehmer ist. Sonst vorher mit dem Finanzamt klären.
   umsatzsteuer:'Umsatzsteuerbefreit – Kleinunternehmer gem. § 6 Abs. 1 Z 27 UStG',
   // Wer hat die Sachen hergestellt? Name, Postadresse und E-Mail. Steht auf der Rechnung oder beim Hersteller auf der Webseite.
-  hersteller:'[HERSTELLER DES SCHALS: NAME, ADRESSE, E-MAIL]',
+  hersteller:'[HERSTELLER DES SCHALS: Ultrashop, ADRESSE UND E-MAIL FEHLEN NOCH]',
   herstellerSticker:'[HERSTELLER DER STICKER: NAME, ADRESSE, E-MAIL]',
   // Frag die Hersteller nach Warnhinweisen. Haben sie keine: 'Keine besonderen Hinweise laut Hersteller'
-  sicherheit:'[WARNHINWEISE LAUT HERSTELLER ZUM SCHAL]',
+  sicherheit:'Keine besonderen Hinweise laut Hersteller',
   sicherheitSticker:'[WARNHINWEISE LAUT HERSTELLER ZU DEN STICKERN]',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'[MATERIAL DES SCHALS IN PROZENT]',
