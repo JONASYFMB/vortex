@@ -9,9 +9,10 @@ const ready=(async()=>{for(const n of['app','auth','firestore'])await load(n);fi
  // Nach dem Klick auf den Bestätigungslink den neuen Stand holen
  const u=firebase.auth().currentUser;if(u&&!u.emailVerified)try{await u.reload();if(firebase.auth().currentUser.emailVerified)await firebase.auth().currentUser.getIdToken(true)}catch{}})();
 ready.catch(()=>{});
+const geraet=()=>/^geraet-/.test(firebase.auth().currentUser?.email||''),meins=()=>firebase.firestore().doc('zugang/'+firebase.auth().currentUser.uid);
 const isOwner=async()=>{const u=firebase.auth().currentUser;return!!u&&u.emailVerified&&(u.email||'').toLowerCase()===c.gruender.toLowerCase()};
 // 9 = Gründer, sonst die Sterne aus dem Team-Eintrag, 0 = keine Rechte
-const stufe=async()=>{if(await isOwner())return 9;const u=firebase.auth().currentUser;if(!u||!u.emailVerified)return 0;try{const d=await firebase.firestore().doc('team/'+u.email.toLowerCase()).get();return d.exists?+d.data().r||0:0}catch{return 0}};
+const stufe=async()=>{if(await isOwner())return 9;const u=firebase.auth().currentUser;if(!u)return 0;if(geraet())try{const d=await meins().get();return d.exists&&d.data().ok===true?+d.data().r||0:0}catch{return 0}if(!u.emailVerified)return 0;try{const d=await firebase.firestore().doc('team/'+u.email.toLowerCase()).get();return d.exists?+d.data().r||0:0}catch{return 0}};
 window.claude={use:async n=>{try{await ready}catch{return null}return n==='db'?firebase.firestore():n==='user'?{isOwner,stufe}:null}};
 // Anmeldung für Gründer und Team. Ohne bestätigte E-Mail und Eintrag im Team geben die Regeln nichts frei.
 window.vxLogin={gruender:c.gruender.toLowerCase(),get mail(){try{return firebase.auth().currentUser?.email||''}catch{return''}},
@@ -24,5 +25,13 @@ window.vxLogin={gruender:c.gruender.toLowerCase(),get mail(){try{return firebase
  async nochmal(){await firebase.auth().currentUser.sendEmailVerification()},
  async pruefen(){const u=firebase.auth().currentUser;if(!u)return false;await u.reload();if(!firebase.auth().currentUser.emailVerified)return false;await firebase.auth().currentUser.getIdToken(true);return true},
  async angemeldet(){await ready;return!!firebase.auth().currentUser},
- async offen(){await ready;const u=firebase.auth().currentUser;return!!u&&!u.emailVerified}};
+ async offen(){await ready;const u=firebase.auth().currentUser;return!!u&&!u.emailVerified&&!geraet()}};
+// Zugang nur mit Name und Code: Das Gerät bekommt ein eigenes, zufälliges Konto. Rechte gibt erst die Zustimmung des Gründers.
+window.vxZugang={
+ async ist(){await ready;return!!firebase.auth().currentUser&&geraet()},
+ async anfragen(name,code,r){await ready;const h=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join(''),x=await firebase.auth().createUserWithEmailAndPassword('geraet-'+h(12)+'@'+c.firebase.projectId+'.firebaseapp.com',h(24));
+  try{await meins().set({name,code,r,zahl:String(1000+crypto.getRandomValues(new Uint32Array(1))[0]%9000),sent:vxHeute()})}catch(e){try{await x.user.delete()}catch{await firebase.auth().signOut()}throw e}},
+ // f bekommt den Stand der Anfrage, oder null, wenn sie abgelehnt oder beendet wurde
+ schauen(f,no){return meins().onSnapshot(d=>{if(d.exists)f(d.data());else if(!d.metadata.fromCache)f(null)},no)},
+ async weg(){try{await meins().delete()}catch{}try{await firebase.auth().currentUser.delete()}catch{await firebase.auth().signOut()}}};
 window.vxLogout=async()=>{await firebase.auth().signOut();location.reload()}})();

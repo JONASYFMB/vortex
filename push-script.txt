@@ -57,11 +57,13 @@ function machen(d) {
 function wer(token) {
   const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: String(token) }), muteHttpExceptions: true });
   const u = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).users || [])[0] : null;
-  if (!u || !u.emailVerified) throw Error('Nicht angemeldet');
-  const mail = String(u.email).toLowerCase();
-  if (mail === GRUENDER) return { mail: mail, st: 9 };
-  const t = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJEKT + '/databases/(default)/documents/team/' + encodeURIComponent(mail), { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
+  if (!u) throw Error('Nicht angemeldet');
+  // Geräte von Managern und Chefs haben keine bestätigte E-Mail, für sie gilt die Zustimmung des Gründers in "zugang"
+  const mail = u.emailVerified ? String(u.email).toLowerCase() : String(u.localId);
+  if (u.emailVerified && mail === GRUENDER) return { mail: mail, st: 9 };
+  const t = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJEKT + '/databases/(default)/documents/' + (u.emailVerified ? 'team/' : 'zugang/') + encodeURIComponent(mail), { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true });
   const f = t.getResponseCode() === 200 ? JSON.parse(t.getContentText()).fields : null;
+  if (!u.emailVerified && !(f && f.ok && f.ok.booleanValue === true)) throw Error('Keine Rechte');
   const st = f && f.r ? Number(f.r.integerValue || f.r.doubleValue) : 0;
   if (!(st >= 2)) throw Error('Keine Rechte');
   return { mail: mail, st: st };

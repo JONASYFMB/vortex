@@ -6,11 +6,15 @@ service cloud.firestore {
         && request.auth.token.email == 'ghost4ops8@gmail.com'
         && request.auth.token.email_verified == true;
     }
-    // Sterne des angemeldeten Mitglieds. Nur der Gründer kann sie in "team" eintragen.
+    // Sterne des angemeldeten Mitglieds. Nur der Gründer kann sie in "team" eintragen oder einem Gerät in "zugang" zustimmen.
     function stufe() {
       return (request.auth != null && request.auth.token.email_verified == true
         && exists(/databases/$(database)/documents/team/$(request.auth.token.email)))
-        ? get(/databases/$(database)/documents/team/$(request.auth.token.email)).data.r : 0;
+        ? get(/databases/$(database)/documents/team/$(request.auth.token.email)).data.r
+        : ((request.auth != null
+          && exists(/databases/$(database)/documents/zugang/$(request.auth.uid))
+          && get(/databases/$(database)/documents/zugang/$(request.auth.uid)).data.get('ok', false) == true)
+          ? get(/databases/$(database)/documents/zugang/$(request.auth.uid)).data.r : 0);
     }
     function txt(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
     function neueNummer() { return getAfter(/databases/$(database)/documents/settings/nr).data.n; }
@@ -84,6 +88,17 @@ service cloud.firestore {
         && request.resource.data.since == getAfter(/databases/$(database)/documents/people/$(id)).data.since);
     }
     // Wer 2 oder 3 Sterne hat. Jeder sieht höchstens den eigenen Eintrag, ändern darf nur der Gründer.
+    // Zugang für Manager und Chefs ohne E-Mail: Ein Gerät stellt eine Anfrage, erst die Zustimmung des Gründers (ok) gibt Rechte.
+    match /zugang/{uid} {
+      allow get: if owner() || (request.auth != null && request.auth.uid == uid);
+      allow list, update: if owner();
+      allow delete: if owner() || (request.auth != null && request.auth.uid == uid);
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'r', 'zahl', 'sent', 'code'])
+        && txt(request.resource.data.name, 60) && request.resource.data.code == '4444'
+        && request.resource.data.r in [2, 3] && datum(request.resource.data.sent)
+        && request.resource.data.zahl is string && request.resource.data.zahl.matches('^[0-9]{4}$');
+    }
     match /team/{mail} {
       allow get: if owner() || (request.auth != null
         && request.auth.token.email_verified == true && request.auth.token.email == mail);

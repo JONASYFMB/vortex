@@ -27,6 +27,8 @@ VORTEX WEBSITE: AKTUALISIERUNG
    - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
    - Unter "Zähler" siehst du, wie viele verkauft sind. Heb Rechnungen 7 Jahre auf.
 
-MANAGER-SEITE
-manager.html ist die eigene Seite für Manager (3 Sterne). Sie wird aus ersteller.html gebaut:
+MANAGER- UND CHEF-SEITE
+manager.html (3 Sterne) und chef.html (2 Sterne) sind eigene Seiten. Man trägt Name und Passwort 4444 ein,
+danach muss der Gründer im Ersteller unter "Anfragen" zustimmen. Vorher die Prüfzahl vergleichen!
+Das Passwort steht in ersteller.js (CODE) und in firestore.rules. Es schützt nicht, das tut nur die Zustimmung.
 Nach Änderungen an ersteller.html einmal "python3 manager-bauen.py" ausführen.
