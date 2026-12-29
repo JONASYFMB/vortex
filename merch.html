@@ -74,7 +74,8 @@ const D=[
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
 // Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design und den neuen Preis
-const alt=(g,p)=>g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,img:p.img,bg:''}:g;
+// Die 3D-Datei wurde einmal aus Versehen gelöscht (at 0), dieser alte Eintrag zählt nicht mehr
+const alt=(g,p)=>g?.del&&p.id==='stl'&&!g.at?null:g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,img:p.img,bg:''}:g;
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const art={
@@ -86,13 +87,16 @@ const pic=p=>/^\/_blob\/[\w-]+$|^data:image\/jpeg;base64,[\w+/=]+$/.test(p.img||
 let online=false;
 const link=p=>online&&/^https:\/\/buy\.stripe\.com\/\w+$/.test(p.pay||'')?p.pay:'';
 const thumb=p=>pic(p)?`<img src="${pic(p)}" alt="${esc(p.n)}">`:art[p.id]?`<svg viewBox="0 0 400 300" aria-hidden="true">${art[p.id]}</svg>`:'<img src="img/design.jpg" alt="Einebeissen-Motiv">';
+let dateiArt='zip',dateiMB=.4;
+// Der Text passt sich an: Gibt es nur eine 3MF- oder STL-Datei, steht auch nur die da
+const ptext=p=>p.id==='stl'&&dateiArt!=='zip'?p.t.replace('Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild.',dateiArt==='3mf'?'Du bekommst eine 3MF-Datei.':'Du bekommst eine STL-Datei.'):p.t;
 let P=D,owner=false,sdb=null,edit=null;
 // Feste Artikelnummer, bleibt auch gleich, wenn Name oder Preis geändert werden
 const artnr=p=>({schal:'VX-001',sticker:'VX-002',anhaenger:'VX-003',stl:'VX-004'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
 // Hersteller, Material und Warnhinweise direkt beim Angebot (EU-Produktsicherheitsverordnung)
-const info=p=>{const A=window.ANGABEN,z=p.id==='schal'?[['Material',A.material],['Hersteller',A.hersteller],['Sicherheit',A.sicherheit]]:p.id==='sticker'?[['Hersteller',A.herstellerSticker],['Sicherheit',A.sicherheitSticker]]:p.id==='anhaenger'?[['Material',A.materialAnhaenger],['Hersteller',A.herstellerAnhaenger],['Sicherheit',A.sicherheitAnhaenger]]:p.id==='stl'?[['Format','ZIP mit STL und 3MF, ungefähr 0,4 MB, für jedes übliche 3D-Druck-Programm. 3D-Drucker und Filament in Grün, Schwarz und Weiß brauchst du selbst'],['Lieferung','Download-Link, sobald das Geld da ist']]:[];z.unshift(['Artikelnummer',artnr(p)]);return `<p class="eg">${z.map(([t,v])=>`<b>${t}:</b> ${esc(v)}`).join('<br>')}</p>`};
+const info=p=>{const A=window.ANGABEN,z=p.id==='schal'?[['Material',A.material],['Hersteller',A.hersteller],['Sicherheit',A.sicherheit]]:p.id==='sticker'?[['Hersteller',A.herstellerSticker],['Sicherheit',A.sicherheitSticker]]:p.id==='anhaenger'?[['Material',A.materialAnhaenger],['Hersteller',A.herstellerAnhaenger],['Sicherheit',A.sicherheitAnhaenger]]:p.id==='stl'?[['Format',({'3mf':'3MF-Datei','stl':'STL-Datei'}[dateiArt]||'ZIP mit STL und 3MF')+', ungefähr '+String(dateiMB).replace('.',',')+' MB, für jedes übliche 3D-Druck-Programm. 3D-Drucker und Filament in Grün, Schwarz und Weiß brauchst du selbst'],['Lieferung','Download-Link, sobald das Geld da ist']]:[];z.unshift(['Artikelnummer',artnr(p)]);return `<p class="eg">${z.map(([t,v])=>`<b>${t}:</b> ${esc(v)}`).join('<br>')}</p>`};
 const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
-$('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p>${info(p)}<div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}${p.id!=='stl'&&link(p)?`<a class="btn" href="${link(p)}" target="_blank" rel="noopener">Jetzt kaufen</a>`:`<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button>`}</div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
+$('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(ptext(p))}</p>${info(p)}<div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}${p.id!=='stl'&&link(p)?`<a class="btn" href="${link(p)}" target="_blank" rel="noopener">Jetzt kaufen</a>`:`<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button>`}</div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
 for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];
 const nurStripe=P.length>0&&P.every(link);$('korb').hidden=nurStripe;document.querySelector('nav a[href="#korb"]').hidden=nurStripe;
 $('hint').hidden=!P.length};
@@ -135,7 +139,7 @@ document.body.classList.add('zu');
  sdb.doc('settings/pay').onSnapshot(d=>{const p=d.exists?d.data():{};const n=/^[A-Za-z0-9]{1,20}$/.test(p.paypal||'')?p.paypal:'',i=/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(p.iban||'')&&p.inhaber?p.iban:'';online=p.online===true;pay=!online?{n:'',i:'',v:0}:typeof p.versand==='number'&&p.versand>=0&&(n||i||p.versand)?{n,i,h:p.inhaber||'',v:p.versand,s:p.versandS}:null;if(!online)merk(null);else try{const o=JSON.parse(localStorage.getItem(PK));if(o&&typeof o.sum==='number')box(o)}catch{}list();show()},()=>{});
  // Die 3D-Datei gibt es erst zu kaufen, wenn der Gründer sie hochgeladen hat
  let alleP=D;const filtern=()=>{P=alleP.filter(p=>p.id!=='stl'||dateiDa);list();show()};filtern();
- sdb.doc('settings/datei').onSnapshot(d=>{dateiDa=d.exists&&d.data().da===true;filtern()},()=>{});
+ sdb.doc('settings/datei').onSnapshot(d=>{dateiDa=d.exists&&d.data().da===true;const x=d.exists?d.data():{};dateiArt=['3mf','stl'].includes(x.art)?x.art:'zip';dateiMB=x.mb>0?x.mb:.4;filtern()},()=>{});
  sdb.collection('products').onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])),ok=p=>!p.del&&typeof p.n==='string'&&typeof p.p==='number';
   P=[...D.map(p=>alt(m.get(p.id),p)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);alleP=P;filtern()},()=>{});})();
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);

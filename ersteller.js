@@ -24,7 +24,8 @@ const D=[
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
 // Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design und den neuen Preis
-const alt=(g,p)=>g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,img:p.img,bg:''}:g;
+// Die 3D-Datei wurde einmal aus Versehen gelöscht (at 0), dieser alte Eintrag zählt nicht mehr
+const alt=(g,p)=>g?.del&&p.id==='stl'&&!g.at?null:g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,img:p.img,bg:''}:g;
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const art={
@@ -59,7 +60,7 @@ const open=p=>{edit=p;$('pt').textContent=p?'Produkt bearbeiten':'Neues Produkt'
 $('newp').onclick=()=>open(null);$('pno').onclick=()=>$('pd').close();
 $('x-prod').addEventListener('click',async e=>{const b=e.target.closest('[data-edit],[data-del]');if(!b||!owner)return;if(b.dataset.edit)return open(P.find(p=>p.id===b.dataset.edit));
  if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich löschen?';setTimeout(()=>{delete b.dataset.s;b.textContent='Löschen'},3500);return}
- const id=b.dataset.del;try{D.some(p=>p.id===id)?await sdb.doc('products/'+id).set({del:true,at:0}):await sdb.doc('products/'+id).delete();$('emsg').textContent='Gelöscht.'}catch{$('emsg').textContent='Löschen hat nicht geklappt.'}});
+ const id=b.dataset.del;try{D.some(p=>p.id===id)?await sdb.doc('products/'+id).set({del:true,at:Date.now()}):await sdb.doc('products/'+id).delete();$('emsg').textContent='Gelöscht.'}catch{$('emsg').textContent='Löschen hat nicht geklappt.'}});
 $('pf').onsubmit=async e=>{e.preventDefault();const pr=Number($('p-p').value.trim().replace(',','.'));if(!$('p-p').value.trim()||!(pr>=0&&pr<10000))return $('pmsg').textContent='Bitte gib einen gültigen Preis ein, zum Beispiel 19,90.';
  const pl=$('p-l').value.trim().split('?')[0];if(pl&&!/^https:\/\/buy\.stripe\.com\/\w+$/.test(pl))return $('pmsg').textContent='Das ist kein Stripe-Zahlungslink. Er beginnt mit https://buy.stripe.com/';if(pl.includes('/test_'))return $('pmsg').textContent='Das ist nur ein Testlink. Schalte in Stripe den Testmodus aus und erstelle den Link neu.';
  $('psave').disabled=true;$('pmsg').textContent='Wird gespeichert …';try{const f=$('p-i').files[0],d={n:$('p-n').value.trim(),t:$('p-t').value.trim(),p:Math.round(pr*100)/100,s:$('p-s').value.split(',').map(x=>x.trim().replace(/\|/g,'')).filter(Boolean),img:f?await photo(f):edit?.img||'',bg:edit?.bg||'',pay:pl,at:edit?.at??Date.now()};await sdb.doc('products/'+(edit?.id||crypto.randomUUID())).set(d);$('pd').close();$('emsg').textContent='Gespeichert.'}catch{$('pmsg').textContent='Speichern hat nicht geklappt. Prüfe das Foto und versuch es noch einmal.'}$('psave').disabled=false};
