@@ -26,9 +26,13 @@ window.ANGABEN={
   // Frag die Hersteller nach Warnhinweisen. Haben sie keine: 'Keine besonderen Hinweise laut Hersteller'
   sicherheit:'Keine besonderen Hinweise laut Hersteller',
   sicherheitSticker:'Keine besonderen Hinweise laut Hersteller',
+  // Schlüsselanhänger: Druckt ihr selbst, ist der Verkäufer (der Erwachsene) auch der Hersteller. Dann hier Name, Adresse und E-Mail vom Verkäufer.
+  herstellerAnhaenger:'[WER STELLT DIE SCHLÜSSELANHÄNGER HER? NAME, ADRESSE, E-MAIL]',
+  materialAnhaenger:'[KUNSTSTOFF DER SCHLÜSSELANHÄNGER, ZUM BEISPIEL PLA]',
+  sicherheitAnhaenger:'Kein Spielzeug. Kleinteile können verschluckt werden, nicht für Kinder unter 3 Jahren.',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'Polyacryl (Acrylgarn laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
-window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
+window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
