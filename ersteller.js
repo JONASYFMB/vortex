@@ -20,7 +20,9 @@ vx.show();
 // Preise und Größen hier ändern
 const D=[
 {id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
-{id:'sticker',n:'Sticker, 12 × 10 cm',t:'Papiersticker mit dem Einebeissen-Motiv und Logo des SK Rapid. Preis pro Stück.',p:2,bg:'#d9202e'}];
+{id:'sticker',n:'Sticker „Einebeissen“',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:2,img:'sticker-einebeissen.jpg'}];
+// Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design, der gespeicherte Preis bleibt
+const alt=(g,p)=>g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,img:p.img,bg:''}:g;
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const art={
@@ -61,7 +63,7 @@ $('pf').onsubmit=async e=>{e.preventDefault();const pr=Number($('p-p').value.tri
  $('psave').disabled=true;$('pmsg').textContent='Wird gespeichert …';try{const f=$('p-i').files[0],d={n:$('p-n').value.trim(),t:$('p-t').value.trim(),p:Math.round(pr*100)/100,s:$('p-s').value.split(',').map(x=>x.trim().replace(/\|/g,'')).filter(Boolean),img:f?await photo(f):edit?.img||'',bg:edit?.bg||'',pay:pl,at:edit?.at??Date.now()};await sdb.doc('products/'+(edit?.id||crypto.randomUUID())).set(d);$('pd').close();$('emsg').textContent='Gespeichert.'}catch{$('pmsg').textContent='Speichern hat nicht geklappt. Prüfe das Foto und versuch es noch einmal.'}$('psave').disabled=false};
 (async()=>{sdb=await window.claude?.use?.('db');if(!sdb)return;
  sdb.collection('products').onSnapshot(s=>{const m=new Map(s.docs.map(d=>[d.id,{...d.data(),id:d.id}])),ok=p=>!p.del&&typeof p.n==='string'&&typeof p.p==='number';
-  P=[...D.map(p=>m.get(p.id)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);list();show()},()=>{});
+  P=[...D.map(p=>alt(m.get(p.id),p)||p),...[...m.values()].filter(p=>!D.some(x=>x.id===p.id)).sort((a,b)=>a.at-b.at)].filter(ok);list();show()},()=>{});
  const st=(await(await window.claude.use('user'))?.stufe?.())??0;owner=st>=3;
  // Zahlungslinks darf nur der Gründer ändern, sonst könnte Geld woanders landen
  if(st<9)$('p-l').style.display=$('p-ll').style.display='none';list()})();
