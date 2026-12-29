@@ -20,9 +20,9 @@ vx.show();
 // Preise und Größen hier ändern
 const D=[
 {id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
-{id:'sticker',n:'Sticker „Einebeissen“, 4 × 4 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:1,img:'sticker-einebeissen.jpg'}];
-// Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design, der gespeicherte Preis bleibt
-const alt=(g,p)=>g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,img:p.img,bg:''}:g;
+{id:'sticker',n:'Sticker „Einebeissen“, 4 × 4 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-einebeissen.jpg'}];
+// Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design und den neuen Preis
+const alt=(g,p)=>g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,img:p.img,bg:''}:g;
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const art={
