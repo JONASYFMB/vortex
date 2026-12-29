@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
-<title>VORTEX Merch</title>
+<title>Vortex Shop</title>
 <meta name="claude:search" content="Merch-Shop des Fanclubs VORTEX auf Deutsch mit Fanschal und Stickern. Besucher wählen die Menge, sehen die Summe im Warenkorb und schicken die Bestellung per E-Mail ab. Fotos, grün-weißes Totenkopf-Motiv und Pinselschrift im Kurven-Stil. Auch: Fanshop, Onlineshop, Bestellseite.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
@@ -26,16 +26,16 @@ nav{position:relative;display:flex;flex-wrap:wrap;gap:0 20px;padding:6px max(5vw
 <style>/* Shop zu: nur der Hinweis bleibt sichtbar */
 .zu #merch,.zu #rechte,.zu #korb,.zu nav a[href="#korb"],.zu .lead .btn,.zu .lead p{display:none!important}#zu{display:none;background:#fff;color:#0a130e}.zu #zu{display:block}#zu a{color:#0b5a39;font-weight:600}#vorschau{background:#a6e83a;color:#0a130e;padding:14px max(5vw,16px);font-weight:600;margin:0}#vorschau[hidden]{display:none}</style>
 <p id="vorschau" role="status" hidden>Der Shop ist zu. Das hier siehst nur du als Gründer.</p>
-<header><nav aria-label="Seite"><a href="index.html">Zum Club</a><a href="#korb">Warenkorb (<span id="cnt">0</span>)</a></nav>
+<header><nav aria-label="Seite"><a href="index.html">Zur Mitgliedschaft</a><a href="#korb">Warenkorb (<span id="cnt">0</span>)</a></nav>
 <div class="pic"><img src="img/schal-wien-banner.jpg" width="1576" height="169" alt="Entwurf des Schals: Wien Vortex mit Totenkopf in der Mitte"></div>
-<div class="lead"><div class="in"><h1>VORTEX Merch</h1><p>Schal und Sticker mit unserem Einebeissen-Motiv.</p><a class="btn" href="#merch">Merch ansehen</a></div></div></header>
+<div class="lead"><div class="in"><h1>VORTEX Shop</h1><p>Schal und Sticker mit unserem Einebeissen-Motiv.</p><a class="btn" href="#merch">Merch ansehen</a></div></div></header>
 <style>
 #merch{background:#fff;color:#0a130e}#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:34px 28px;margin-top:26px}
 article{display:flex;flex-direction:column}.shot{border-radius:16px;overflow:hidden;margin-bottom:14px}.shot svg,.shot img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
 article p{color:#33463b;margin:4px 0 12px}.row{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row b{font-size:24px;margin-right:auto}
 .row select{min-height:48px;border:2px solid #0a130e;border-radius:10px;background:#fff;color:#0a130e;font:16px Outfit,sans-serif;padding:0 10px;color-scheme:light}.eg{font-size:15px;color:#33463b;margin-top:8px}
 </style>
-<section class="band" id="zu"><div class="in"><h2>Der Shop ist geschlossen</h2><p>Im Moment gibt es hier nichts zu kaufen.</p><p style="margin-top:14px"><a href="index.html">Zum Club</a></p></div></section>
+<section class="band" id="zu"><div class="in"><h2>Der Shop ist geschlossen</h2><p>Im Moment gibt es hier nichts zu kaufen.</p><p style="margin-top:14px"><a href="index.html">Zur Mitgliedschaft</a></p></div></section>
 <section class="band" id="merch"><div class="in"><h2>Das Merch</h2><p class="eg" id="hint">Alle Preise gelten pro Stück. Das ist kein offizielles Merch des SK Rapid.</p><p class="eg">Alle Preise sind Endpreise in Euro. <span data-a="umsatzsteuer"></span>. UID-Nummer: <span data-a="uid"></span>. <span id="zahl"></span></p><div id="list"></div></div></section>
 <style>
 #korb{background:var(--bg)}#korb[hidden]{display:none}.co{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:36px;margin-top:22px}
