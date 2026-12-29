@@ -122,6 +122,16 @@ service cloud.firestore {
         && request.resource.data.get('pay', '') in ['', resource.data.get('pay', '')]);
       allow delete: if owner() || stufe() >= 3;
     }
+    // 3D-Datei zum Download. "vorlage" lädt der Gründer hoch. Nach der Zahlung kommt eine Kopie unter den geheimen Schlüssel der Bestellung.
+    match /downloads/{id} {
+      allow get: if id != 'vorlage' || owner() || stufe() >= 3;
+      allow list: if owner();
+      allow delete: if owner();
+      allow create, update: if owner() || (stufe() >= 3 && zufallsId(id)
+        && request.resource.data.keys().hasOnly(['name', 'daten', 'seit']) && datum(request.resource.data.seit)
+        && request.resource.data.name == get(/databases/$(database)/documents/downloads/vorlage).data.name
+        && request.resource.data.daten == get(/databases/$(database)/documents/downloads/vorlage).data.daten);
+    }
     // Einstellungen und Bankdaten ändert nur der Gründer. "nr" und "belegnr" sind nur Zähler für Mitglieds- und Belegnummern.
     // Kontodaten in "pay" sind nur lesbar, solange der Shop offen ist.
     match /settings/{id} {

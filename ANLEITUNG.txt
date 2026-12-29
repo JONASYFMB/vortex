@@ -32,3 +32,7 @@ manager.html (3 Sterne) und chef.html (2 Sterne) sind eigene Seiten. Man trägt 
 danach muss der Gründer im Ersteller unter "Mitglieder" zustimmen. Vorher die Prüfzahl vergleichen!
 Das Passwort steht in ersteller.js (CODE) und in firestore.rules. Es schützt nicht, das tut nur die Zustimmung.
 Nach Änderungen an ersteller.html einmal "python3 manager-bauen.py" ausführen.
+
+3D-DATEI ZUM DOWNLOAD (0,50 Euro)
+Die ZIP einmal im Ersteller unter "Merch" hochladen (höchstens 0,7 MB). Nie ins GitHub legen, dort ist alles öffentlich.
+Nach "Geld ist da" geht der geheime Download-Link des Käufers von selbst auf.

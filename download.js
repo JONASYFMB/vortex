@@ -1,0 +1,6 @@
+// Zeigt den Download, sobald die Bestellung bezahlt und freigeschaltet ist. Der geheime Schlüssel steht hinter dem # im Link.
+(async()=>{const $=i=>document.getElementById(i),z=(h,t)=>{$('d-h').textContent=h;$('d-t').textContent=t},k=(location.hash.match(/^#([0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12})$/)||[])[1];
+if(!k)return z('Dieser Link stimmt nicht','Öffne den ganzen Link aus deiner Bestellung. Findest du ihn nicht, schreib uns bitte.');
+const db=await window.claude?.use?.('db');if(!db)return z('Das hat nicht geklappt','Lade die Seite bitte neu.');
+db.doc('downloads/'+k).onSnapshot(d=>{if(!d.exists){$('d-b').hidden=true;if(!d.metadata?.fromCache)z('Noch nicht freigeschaltet','Sobald dein Geld da ist, schalten wir den Download frei. Speichere dir diesen Link und schau später wieder vorbei.');return}
+ const f=d.data();z('Danke für deinen Kauf!',f.name+' ist bereit.');$('d-b').hidden=false;$('d-b').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([Uint8Array.from(atob(f.daten),c=>c.charCodeAt(0))],{type:'application/zip'}));a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),20000)}},()=>z('Das hat nicht geklappt','Prüfe dein Internet und lade die Seite neu.'))})();
