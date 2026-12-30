@@ -3,7 +3,7 @@
 const $=i=>document.getElementById(i);
 // Vorschau der echten Karte, erst zeichnen, wenn kurz nicht getippt wurde
 let warte=0,letzter=null;const vorschau=()=>{const n=$('nick').value.trim()||'Dein Name';if(n===letzter)return;clearTimeout(warte);warte=setTimeout(()=>{letzter=n;vxKarte.zeigen($('card'),{name:n,r:1}).catch(()=>{letzter=null})},letzter===null?0:500)};
-const VERSION='2026-12-27',show=vorschau;
+const VERSION='2026-12-30',show=vorschau;
 const miss=(i,n)=>{const e=$(i),bad=!e.value.trim()||!e.validity.valid;if(bad){$('smsg').textContent=e.value.trim()?n+' ist nicht richtig ausgefüllt.':'Bitte fülle noch aus: '+n+'.';e.focus()}return bad};
 for(const e of['input','change'])$('ausweis').addEventListener(e,show);show();
 const halt=(t,i)=>{$('smsg').textContent=t;$(i).focus();return false};
@@ -37,10 +37,26 @@ $('send').addEventListener('click',async()=>{if(req||$('send').disabled||!okay()
  // Verstecktes Feld gegen Bots. Füllt es der Browser von selbst aus, reicht ein zweiter Tipp.
  if($('web').value){$('web').value='';$('send').disabled=false;return $('smsg').textContent='Fast geschafft: Tippe bitte noch einmal auf „Anfrage stellen“.'}
  // Weg 1: einfache Web-Anfrage. Klappt auch, wenn Virenschutz oder Schulnetz die Dauerverbindung zur Datenbank blockiert.
- let f=null,war=!!offen?.zeit;try{const r=await direkt('people?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:Object.fromEntries(Object.entries(d).map(([k,x])=>[k,{stringValue:x}]))})});if(!r.ok&&r.status!==409)f='web-'+r.status}catch(e){f=e?.name==='TimeoutError'?'zeit':'netz';if(f==='zeit')war=true}
- // Weg 2: normale Verbindung. Kam Weg 1 doch noch an, lehnt die Datenbank denselben Schlüssel ab, dann ist alles gut.
- if(f)try{const db=await Promise.race([window.claude.use('db'),new Promise(n=>setTimeout(()=>n(null),12000))]);if(!db)throw{code:'laden'};await Promise.race([db.doc('people/'+id).set(d),new Promise((_,n)=>setTimeout(()=>n({code:'zeit'}),15000))]);f=null}catch(e){const c=e?.code||e?.name||'unbekannt';if(c==='zeit')war=true;f=c==='permission-denied'&&war&&!f.startsWith('web-')?null:f+', '+c}
- $('send').disabled=false;if(f){offen={id,wer,zeit:war};$('smsg').textContent=(f.includes('permission')?'Die Datenbank hat die Anfrage abgelehnt.':'Dein Browser oder dein Netz blockiert die Verbindung zur Datenbank.')+' Du kannst dich trotzdem anmelden: Schick deine Anfrage einfach per E-Mail. (Fehler: '+f+')';
+ // Zu jeder Anfrage gehört ein Eintrag unter "mails". Beides entsteht nur zusammen, deshalb geht jede E-Mail nur einmal.
+ const mk=d.mail.toLowerCase(),F=window.VORTEX.firebase,felder=o=>Object.fromEntries(Object.entries(o).map(([k,x])=>[k,{stringValue:x}])),post=o=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)}),
+  ort='projects/'+F.projectId+'/databases/(default)/documents',neuDok=(p,o)=>({update:{name:ort+'/'+p,fields:felder(o)},currentDocument:{exists:false}});
+ let f=null,doppelt=false;
+ try{let r=await fetch('https://firestore.googleapis.com/v1/'+ort+':commit?key='+F.apiKey,{...post({writes:[neuDok('people/'+id,d),neuDok('mails/'+mk,{id})]}),signal:window.AbortSignal?.timeout?.(12000)});
+  if(r.status===403||r.status===409){const i=await direkt('mails/info');
+   // 404: Die Regel gilt. Dann ist die E-Mail vergeben, außer der Eintrag stammt von genau dieser Anfrage (erster Versuch kam doch an).
+   if(i.status===404)doppelt=!(await direkt('mails/'+encodeURIComponent(mk),{...post({fields:felder({id})}),method:'PATCH'})).ok;
+   // Alte Regeln in Firebase: Anfrage wie früher ohne den Eintrag
+   else{r=await direkt('people?documentId='+id,post({fields:felder(d)}));if(!r.ok&&r.status!==409)f='web-'+r.status}}
+  else if(!r.ok)f='web-'+r.status}catch(e){f=e?.name==='TimeoutError'?'zeit':'netz'}
+ // Weg 2: normale Verbindung, falls Weg 1 blockiert ist
+ if(f)try{const db=await Promise.race([window.claude.use('db'),new Promise(n=>setTimeout(()=>n(null),12000))]);if(!db)throw{code:'laden'};
+  const zeit=p=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n({code:'zeit'}),15000))]);
+  try{const w=db.batch();w.set(db.doc('people/'+id),d);w.set(db.doc('mails/'+mk),{id});await zeit(w.commit())}
+  catch(e){if(e?.code!=='permission-denied')throw e;let gilt=true;try{await zeit(db.doc('mails/info').get())}catch(x){if(x?.code!=='permission-denied')throw x;gilt=false}
+   if(gilt)try{await zeit(db.doc('mails/'+mk).set({id}))}catch(x){if(x?.code!=='permission-denied')throw x;doppelt=true}
+   else await zeit(db.doc('people/'+id).set(d))}f=null}catch(e){f+=', '+(e?.code||e?.name||'unbekannt')}
+ if(doppelt){offen=null;$('send').disabled=false;$('smsg').textContent='Mit dieser E-Mail gibt es schon eine Anmeldung. Jede E-Mail geht nur einmal. Warst du das? Dann öffne die Seite auf dem Gerät, mit dem du dich angemeldet hast. Sonst nimm eine andere E-Mail oder schreib an ghost4ops8@gmail.com.';return $('mail').focus()}
+ $('send').disabled=false;if(f){offen={id,wer};$('smsg').textContent=(f.includes('permission')?'Die Datenbank hat die Anfrage abgelehnt.':'Dein Browser oder dein Netz blockiert die Verbindung zur Datenbank.')+' Du kannst dich trotzdem anmelden: Schick deine Anfrage einfach per E-Mail. (Fehler: '+f+')';
   // Weg 3: E-Mail. Der Gründer fügt sie im Ersteller bei „Von Hand einfügen“ ein.
   const t='VORTEX Beitrittsanfrage\nName: '+d.name+'\nE-Mail: '+d.mail+'\nMitglied beim SK Rapid: '+({ja:'Ja',nein:'Nein'}[rapid]||'Keine Angabe')+'\nIch bin mindestens 14 Jahre alt und stimme der Datenschutzerklärung vom '+VERSION+' zu.',an='ghost4ops8@gmail.com',q=encodeURIComponent,k=(x,h)=>{const a=document.createElement('a');a.className='btn';a.style.cssText='background:#fff;color:#0a130e;margin:12px 8px 0 0';a.textContent=x;a.href=h;a.target='_blank';a.rel='noopener';return a},c=document.createElement('button');
   c.type='button';c.className='btn';c.style.cssText='background:#fff;color:#0a130e;margin:12px 0 0';c.textContent='Text kopieren';c.onclick=async()=>{try{await navigator.clipboard.writeText('An: '+an+'\n\n'+t);c.textContent='Kopiert'}catch{c.textContent='Kopieren blockiert'}};

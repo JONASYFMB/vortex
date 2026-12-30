@@ -49,7 +49,19 @@ service cloud.firestore {
         && request.resource.data.rapid in ['ja','nein','ka']
         && elternOk(request.resource.data)
         && datum(request.resource.data.ds) && datum(request.resource.data.sent)
-        && request.resource.data.status == 'neu');
+        && request.resource.data.status == 'neu'
+        && getAfter(/databases/$(database)/documents/mails/$(request.resource.data.mail.lower())).data.id == id);
+    }
+    // Jede E-Mail gilt nur einmal: Hier steht, welche Anfrage zu einer E-Mail gehört. Sie entsteht nur zusammen mit der Anfrage.
+    // Nachsehen, ob eine fremde E-Mail dabei ist, darf nur der Gründer. "info" ist leer und zeigt der Webseite nur, dass diese Regel gilt.
+    match /mails/{m} {
+      allow get: if owner() || m == 'info';
+      allow list, delete: if owner();
+      allow update: if owner() || request.resource.data == resource.data;
+      allow create: if owner() || (request.resource.data.keys().hasOnly(['id'])
+        && request.resource.data.id is string && zufallsId(request.resource.data.id)
+        && !exists(/databases/$(database)/documents/people/$(request.resource.data.id))
+        && getAfter(/databases/$(database)/documents/people/$(request.resource.data.id)).data.mail.lower() == m);
     }
     // Löschanfragen: nur wer den geheimen Schlüssel kennt, kann eine stellen. Lesen und löschen darf nur der Gründer.
     match /loesch/{id} {
