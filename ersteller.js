@@ -20,6 +20,8 @@ vx.show();
 // Preise und Größen hier ändern
 const D=[
 {id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
+{id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
+{id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 1 cm dick. Das Bild zeigt den Entwurf.',p:13,img:'fahne.jpg'},
 {id:'sticker',n:'Sticker „Einebeissen“, 10 × 10 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-10x10.jpg'},
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
@@ -35,7 +37,7 @@ const pic=p=>/^\/_blob\/[\w-]+$|^data:image\/jpeg;base64,[\w+/=]+$/.test(p.img||
 const thumb=p=>pic(p)?`<img src="${pic(p)}" alt="${esc(p.n)}">`:art[p.id]?`<svg viewBox="0 0 400 300" aria-hidden="true">${art[p.id]}</svg>`:'<img src="img/design.jpg" alt="Einebeissen-Motiv">';
 let P=D,owner=false,sdb=null,edit=null;
 // Feste Artikelnummer, bleibt auch gleich, wenn Name oder Preis geändert werden
-const artnr=p=>({schal:'VX-001',sticker:'VX-002',anhaenger:'VX-003',stl:'VX-004'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
+const artnr=p=>({schal:'VX-001',sturmhaube:'VX-005',fahne:'VX-006',sticker:'VX-002',anhaenger:'VX-003',stl:'VX-004'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
 const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
 $('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p><div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button></div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
 for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];

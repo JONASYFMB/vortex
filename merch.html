@@ -7,7 +7,7 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=8"></script><script src="angaben.js?v=11"></script>
+<script src="config.js?v=2"></script><script src="lib/qrcode.js"></script><script src="start.js?v=8"></script><script src="angaben.js?v=12"></script>
 <style>
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--neon:#a6e83a;--hot:#d9202e}
 *{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:12px}
@@ -70,6 +70,8 @@ vx.show();
 // Preise und Größen hier ändern
 const D=[
 {id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
+{id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
+{id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 1 cm dick. Das Bild zeigt den Entwurf.',p:13,img:'fahne.jpg'},
 {id:'sticker',n:'Sticker „Einebeissen“, 10 × 10 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-10x10.jpg'},
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
@@ -92,9 +94,9 @@ let dateiArt='zip',dateiMB=.4;
 const ptext=p=>p.id==='stl'&&dateiArt!=='zip'?p.t.replace('Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild.',dateiArt==='3mf'?'Du bekommst eine 3MF-Datei.':'Du bekommst eine STL-Datei.'):p.t;
 let P=D,owner=false,sdb=null,edit=null;
 // Feste Artikelnummer, bleibt auch gleich, wenn Name oder Preis geändert werden
-const artnr=p=>({schal:'VX-001',sticker:'VX-002',anhaenger:'VX-003',stl:'VX-004'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
+const artnr=p=>({schal:'VX-001',sturmhaube:'VX-005',fahne:'VX-006',sticker:'VX-002',anhaenger:'VX-003',stl:'VX-004'})[p.id]||'VX-'+p.id.replace(/[^a-z0-9]/gi,'').slice(0,5).toUpperCase();
 // Hersteller, Material und Warnhinweise direkt beim Angebot (EU-Produktsicherheitsverordnung)
-const info=p=>{const A=window.ANGABEN,z=p.id==='schal'?[['Material',A.material],['Hersteller',A.hersteller],['Sicherheit',A.sicherheit]]:p.id==='sticker'?[['Hersteller',A.herstellerSticker],['Sicherheit',A.sicherheitSticker]]:p.id==='anhaenger'?[['Material',A.materialAnhaenger],['Hersteller',A.herstellerAnhaenger],['Sicherheit',A.sicherheitAnhaenger]]:p.id==='stl'?[['Format',({'3mf':'3MF-Datei','stl':'STL-Datei'}[dateiArt]||'ZIP mit STL und 3MF')+', ungefähr '+String(dateiMB).replace('.',',')+' MB, für jedes übliche 3D-Druck-Programm. 3D-Drucker und Filament in Grün, Schwarz und Weiß brauchst du selbst'],['Lieferung','Download-Link, sobald das Geld da ist']]:[];z.unshift(['Artikelnummer',artnr(p)]);return `<p class="eg">${z.map(([t,v])=>`<b>${t}:</b> ${esc(v)}`).join('<br>')}</p>`};
+const info=p=>{const A=window.ANGABEN,z=p.id==='schal'?[['Material',A.material],['Hersteller',A.hersteller],['Sicherheit',A.sicherheit]]:p.id==='sturmhaube'?[['Material',A.materialSturmhaube],['Hersteller',A.hersteller],['Sicherheit',A.sicherheitSturmhaube],['Wichtig',A.hinweisSturmhaube]]:p.id==='fahne'?[['Material',A.materialFahne],['Stange',A.stange],['Hersteller der Fahne',A.hersteller],['Sicherheit',A.sicherheitFahne]]:p.id==='sticker'?[['Hersteller',A.herstellerSticker],['Sicherheit',A.sicherheitSticker]]:p.id==='anhaenger'?[['Material',A.materialAnhaenger],['Hersteller',A.herstellerAnhaenger],['Sicherheit',A.sicherheitAnhaenger]]:p.id==='stl'?[['Format',({'3mf':'3MF-Datei','stl':'STL-Datei'}[dateiArt]||'ZIP mit STL und 3MF')+', ungefähr '+String(dateiMB).replace('.',',')+' MB, für jedes übliche 3D-Druck-Programm. 3D-Drucker und Filament in Grün, Schwarz und Weiß brauchst du selbst'],['Lieferung','Download-Link, sobald das Geld da ist']]:[];z.unshift(['Artikelnummer',artnr(p)]);return `<p class="eg">${z.map(([t,v])=>`<b>${t}:</b> ${esc(v)}`).join('<br>')}</p>`};
 const list=()=>{const was={};for(const e of document.querySelectorAll('#list select'))was[e.id]=e.value;
 // Die 3D-Datei steht direkt unter dem Preis vom Schlüsselanhänger. Gibt es den nicht, bekommt sie ein eigenes Feld
 const da=P.find(p=>p.id==='stl'),bei=da&&P.some(p=>p.id==='anhaenger'),datei=()=>`<div class="row" style="margin-top:6px"><b>Datei ${eur(da.p)}</b><button class="btn" data-add="stl" aria-label="Datei in den Warenkorb">In den Warenkorb</button></div><p class="eg" style="margin-top:10px"><b>Zur Datei:</b> ${esc(ptext(da))}</p>${info(da)}`;

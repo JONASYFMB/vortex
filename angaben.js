@@ -30,9 +30,17 @@ window.ANGABEN={
   herstellerAnhaenger:'[WER STELLT DIE SCHLÜSSELANHÄNGER HER? NAME, ADRESSE, E-MAIL]',
   materialAnhaenger:'[KUNSTSTOFF DER SCHLÜSSELANHÄNGER, ZUM BEISPIEL PLA]',
   sicherheitAnhaenger:'Kein Spielzeug. Kleinteile können verschluckt werden, nicht für Kinder unter 3 Jahren.',
+  // Sturmhaube und Fahne kommen auch von Ultrasshop, das Material steht dort beim Produkt
+  materialSturmhaube:'85 % Polyester, 15 % Elasthan (laut Hersteller)',
+  sicherheitSturmhaube:'Kein Spielzeug, nicht für kleine Kinder. Mund und Nase sind verdeckt.',
+  hinweisSturmhaube:'In Österreich darfst du an öffentlichen Orten dein Gesicht nicht verhüllen. Sonst drohen bis zu 150 € Strafe. Ausnahmen gibt es zum Beispiel bei Frost, Sport und Fasching.',
+  materialFahne:'Polyester, 110 g/m² (laut Hersteller)',
+  sicherheitFahne:'Kein Spielzeug. Pass mit der Stange auf andere auf. Im Stadion gelten die Regeln vom Verein.',
+  // Woraus ist die 1-m-Stange und wer stellt sie her? Zum Beispiel 'Holz, Hersteller: Name, Adresse, E-Mail'
+  stange:'[MATERIAL UND HERSTELLER DER STANGE]',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'Polyacryl (Acrylgarn laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
-window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
+window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','materialSturmhaube','sicherheitSturmhaube','materialFahne','sicherheitFahne','stange','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
