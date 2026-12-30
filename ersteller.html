@@ -82,7 +82,7 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(94vw,460px);background
 header a{color:var(--neon);display:inline-block;padding:10px 16px 10px 0;font-weight:600}
 }
 </style>
-<style>@media print{body{background:#fff}body *{visibility:hidden}#bed,#bed #be-t{visibility:visible}#bed{position:absolute!important;inset:0;margin:0!important}#bed .b{display:none!important}}</style>
+<style>@media(min-width:900px){#login,#zg,#zw{max-width:560px!important;margin:56px auto!important;padding:40px 48px!important;border:2px solid #cfdcd4;border-radius:20px}*:has(>#login){display:flow-root}}@media print{body{background:#fff}body *{visibility:hidden}#bed,#bed #be-t{visibility:visible}#bed{position:absolute!important;inset:0;margin:0!important}#bed .b{display:none!important}}</style>
 <div id="ersteller">
 <header><div><h1>Ersteller</h1><p id="wer">Nur für den Gründer und sein Team.</p><div id="stat"></div><button id="logout" type="button" style="margin-top:14px" hidden>Abmelden</button> <button id="f-an" type="button" style="margin-top:14px" hidden>Fingerabdruck einrichten</button> <button id="k-weg" type="button" style="margin-top:14px" hidden>Mein Konto löschen</button><div><a href="index.html">Zur Mitgliedschaft</a><a href="merch.html">Zum Shop</a></div></div><div id="pic"></div></header>
 <p id="msg" role="status">Daten werden geladen …</p>
