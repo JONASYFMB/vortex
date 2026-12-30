@@ -26,9 +26,9 @@ window.ANGABEN={
   // Frag die Hersteller nach Warnhinweisen. Haben sie keine: 'Keine besonderen Hinweise laut Hersteller'
   sicherheit:'Keine besonderen Hinweise laut Hersteller',
   sicherheitSticker:'Keine besonderen Hinweise laut Hersteller',
-  // Schlüsselanhänger: Druckt ihr selbst, ist der Verkäufer (der Erwachsene) auch der Hersteller. Dann hier Name, Adresse und E-Mail vom Verkäufer.
-  herstellerAnhaenger:'[WER STELLT DIE SCHLÜSSELANHÄNGER HER? NAME, ADRESSE, E-MAIL]',
-  materialAnhaenger:'[KUNSTSTOFF DER SCHLÜSSELANHÄNGER, ZUM BEISPIEL PLA]',
+  // Schlüsselanhänger druckt der Club selbst. Hersteller ist dann der Verkäufer, das füllt sich unten von selbst aus.
+  herstellerAnhaenger:'',
+  materialAnhaenger:'PLA (Kunststoff aus dem 3D-Drucker)',
   sicherheitAnhaenger:'Kein Spielzeug. Kleinteile können verschluckt werden, nicht für Kinder unter 3 Jahren.',
   // Sturmhaube und Fahne kommen auch von Ultrasshop, das Material steht dort beim Produkt
   materialSturmhaube:'85 % Polyester, 15 % Elasthan (laut Hersteller)',
@@ -42,5 +42,7 @@ window.ANGABEN={
   material:'Polyester, 210 g/m² (laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
+// Selbst gedruckt: Der Verkäufer (Erwachsener) steht als Hersteller da, sobald oben seine Daten eingetragen sind
+{const A=window.ANGABEN,d=[A.name,A.strasse,A.ort];if(!A.herstellerAnhaenger)A.herstellerAnhaenger=d.some(x=>x.startsWith('['))?'[SELBST GEDRUCKT, NAME UND ADRESSE VOM VERKÄUFER FEHLEN NOCH]':'Selbst gedruckt von '+[...d,A.mail].join(', ')}
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
 window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','materialSturmhaube','sicherheitSturmhaube','materialFahne','sicherheitFahne','stange','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
