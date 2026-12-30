@@ -22,7 +22,7 @@ const D=[
 {id:'schal',n:'Premium-Fanschal „Wien Vortex“',t:'Bedruckter Schal im Seidenschal-Stil mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 115 × 14 cm. Glatter Polyester-Stoff, keine echte Seide. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
 {id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
 {id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 2 cm dick, aus weißem Kunststoff. Das Bild zeigt den Entwurf.',p:11,img:'fahne-stange.jpg'},
-{id:'sticker',n:'Sticker „Einebeissen“, 10 × 10 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-10x10.jpg'},
+{id:'sticker',n:'Sticker „Einebeissen“, 5 × 5 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-10x10.jpg'},
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
 // Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design und den neuen Preis
