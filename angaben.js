@@ -37,7 +37,7 @@ window.ANGABEN={
   materialFahne:'Polyester, 110 g/m² (laut Hersteller)',
   sicherheitFahne:'Kein Spielzeug. Pass mit der Stange auf andere auf. Im Stadion gelten die Regeln vom Verein.',
   // Woraus ist die 1-m-Stange und wer stellt sie her? Zum Beispiel 'Holz, Hersteller: Name, Adresse, E-Mail'
-  stange:'[MATERIAL UND HERSTELLER DER STANGE]',
+  stange:'PVC, 1 m lang, 2 cm dick, von Ultrasshop.com',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
   material:'Polyacryl (Acrylgarn laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
