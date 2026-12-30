@@ -22,12 +22,12 @@ const D=[
 {id:'schal',n:'Premium-Fanschal „Wien Vortex“',t:'Bedruckter Schal im Seidenschal-Stil mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 115 × 14 cm. Glatter Polyester-Stoff, keine echte Seide. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
 {id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
 {id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 2 cm dick, aus weißem Kunststoff. Das Bild zeigt den Entwurf.',p:11,img:'fahne-stange.jpg'},
-{id:'sticker',n:'Sticker „Einebeissen“',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Du kannst zwischen 10 × 10 cm und 5 × 5 cm wählen. Preis pro Stück.',p:.5,s:['10 × 10 cm','5 × 5 cm'],img:'sticker-10x10.jpg'},
+{id:'sticker',n:'Sticker „Einebeissen“',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. 5 × 5 cm für 0,50 € oder 10 × 10 cm für 1 €. Preis pro Stück.',p:.5,s:['5 × 5 cm','10 × 10 cm'],sp:{'10 × 10 cm':1},img:'sticker-10x10.jpg'},
 {id:'anhaenger',n:'Schlüsselanhänger „Einebeissen“',t:'3D-gedruckt in Grün, Schwarz und Weiß mit Totenkopf und „EINEBEISSEN“, 5 × 5 cm, 4 mm dick, mit Öse. Das Bild zeigt den Entwurf.',p:1,img:'anhaenger-frei.jpg'},
 {id:'stl',n:'3D-Datei „Einebeissen“ (Download)',t:'Schlüsselanhänger zum Selberdrucken, 5 × 5 cm. Ein Teil, kein Kleben. Mit STL-Datei, 3MF-Datei in drei Farben, Anleitung und Bild. Nur für dich privat, nicht zum Weiterverkaufen.',p:.5,img:'anhaenger-frei-stl.jpg'}];
 // Früher gespeicherte Sticker mit dem alten Text (mit Rapid-Logo) bekommen das neue Design und den neuen Preis
 // Die 3D-Datei wurde einmal aus Versehen gelöscht (at 0), dieser alte Eintrag zählt nicht mehr
-const alt=(g,p)=>g?.del&&p.id==='stl'&&!g.at?null:g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,s:p.s,img:p.img,bg:''}:g;
+const alt=(g,p)=>g?.del&&p.id==='stl'&&!g.at?null:g&&!g.del&&p.id==='sticker'&&/Logo des SK Rapid/.test(g.t||'')?{...g,n:p.n,t:p.t,p:p.p,s:p.s,sp:p.sp,img:p.img,bg:''}:g&&p.sp&&g.p===p.p?{...g,sp:p.sp}:g;
 const $=i=>document.getElementById(i),eur=x=>x.toFixed(2).replace('.',',')+' €';
 const logo=(x,y,w,h=w/1.2)=>`<image href="img/design.jpg" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="none"/>`;
 const art={
@@ -42,7 +42,7 @@ const list=()=>{const was={};for(const e of document.querySelectorAll('#list sel
 $('list').innerHTML=P.map(p=>`<article><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><h3>${esc(p.n)}</h3><p>${esc(p.t)}</p><div class="row"><b>${eur(p.p)}</b>${p.s?.length?`<select id="size-${esc(p.id)}" aria-label="Größe">${p.s.map(s=>`<option>${esc(s)}</option>`).join('')}</select>`:''}<button class="btn" data-add="${esc(p.id)}">In den Warenkorb</button></div></article>`).join('')||'<p>Im Moment gibt es kein Merch.</p>';
 for(const k in was)if($(k)&&[...$(k).options].some(o=>o.value===was[k]))$(k).value=was[k];
 $('hint').hidden=!P.some(p=>D.includes(p));
-$('x-prod').innerHTML=P.map(p=>`<div class="c"><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><div><h3>${esc(p.n)}</h3><p>${artnr(p)}, ${eur(p.p)}${p.s?.length?', Größen: '+esc(p.s.join(', ')):''}</p><div class="b" style="margin-top:8px"><button type="button" data-edit="${esc(p.id)}">Bearbeiten</button><button type="button" data-del="${esc(p.id)}">Löschen</button></div></div></div>`).join('')||'<p class="e">Noch keine Produkte.</p>'};
+$('x-prod').innerHTML=P.map(p=>`<div class="c"><div class="shot" style="background:${/^#\w{6}$/.test(p.bg)?p.bg:'#0a130e'}">${thumb(p)}</div><div><h3>${esc(p.n)}</h3><p>${artnr(p)}, ${eur(p.p)}${p.s?.length?', Größen: '+esc(p.s.map(s=>s+(typeof p.sp?.[s]==='number'?' ('+eur(p.sp[s])+')':'')).join(', ')):''}</p><div class="b" style="margin-top:8px"><button type="button" data-edit="${esc(p.id)}">Bearbeiten</button><button type="button" data-del="${esc(p.id)}">Löschen</button></div></div></div>`).join('')||'<p class="e">Noch keine Produkte.</p>'};
 list();
 let cart={};
 const lines=()=>Object.entries(cart).map(([k,q])=>{const[id,s]=k.split('|'),p=P.find(x=>x.id===id);return p&&{k,q,p,name:p.n+(s?', Größe '+s:'')}}).filter(Boolean);
