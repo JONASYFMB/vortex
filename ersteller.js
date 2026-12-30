@@ -19,7 +19,7 @@ vx.show();
 {
 // Preise und Größen hier ändern
 const D=[
-{id:'schal',n:'Fanschal „Wien Vortex“',t:'Gestrickter HD-Schal mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 140 × 18 cm. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
+{id:'schal',n:'Premium-Fanschal „Wien Vortex“',t:'Bedruckter Schal im Seidenschal-Stil mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 115 × 14 cm. Glatter Polyester-Stoff, keine echte Seide. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
 {id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
 {id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 2 cm dick, aus weißem Kunststoff. Das Bild zeigt den Entwurf.',p:11,img:'fahne-stange.jpg'},
 {id:'sticker',n:'Sticker „Einebeissen“, 10 × 10 cm',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. Preis pro Stück.',p:.5,img:'sticker-10x10.jpg'},

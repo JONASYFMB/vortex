@@ -39,7 +39,7 @@ window.ANGABEN={
   // Woraus ist die 1-m-Stange und wer stellt sie her? Zum Beispiel 'Holz, Hersteller: Name, Adresse, E-Mail'
   stange:'PVC, 1 m lang, 2 cm dick, von Ultrasshop.com',
   // Steht auf dem Etikett, zum Beispiel '100 % Polyacryl'
-  material:'Polyacryl (Acrylgarn laut Hersteller)',
+  material:'Polyester, 210 g/m² (laut Hersteller)',
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
