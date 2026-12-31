@@ -10,6 +10,10 @@ window.ANGABEN={
   // Wer hat das Einebeissen-Motiv gezeichnet oder die Rechte daran?
   bildrechte:'Gründer des Fanclubs VORTEX',
 
+  // Erst ausfüllen, wenn der SK Rapid SCHRIFTLICH Ja gesagt hat und ein Erwachsener zugestimmt hat. Datum der Erlaubnis,
+  // zum Beispiel '10. Jänner 2027'. Dann steht der Satz dazu im Shop. Leer heißt: Es gibt keine Erlaubnis.
+  erlaubnis:'',
+
   // AB HIER NUR FÜR DEN SHOP. Er bleibt zu, solange bei diesen Feldern etwas in [ ] steht.
   // Wortlaut des Gewerbes, zum Beispiel 'Handelsgewerbe'. Braucht ihr laut WKO keines: ''
   gewerbe:'[WORTLAUT DES GEWERBES]',
@@ -44,5 +48,6 @@ window.ANGABEN={
 };
 // Selbst gedruckt: Der Verkäufer (Erwachsener) steht als Hersteller da, sobald oben seine Daten eingetragen sind
 {const A=window.ANGABEN,d=[A.name,A.strasse,A.ort];if(!A.herstellerAnhaenger)A.herstellerAnhaenger=d.some(x=>x.startsWith('['))?'[SELBST GEDRUCKT, NAME UND ADRESSE VOM VERKÄUFER FEHLEN NOCH]':'Selbst gedruckt von '+[...d,A.mail].join(', ')}
+window.ERLAUBNIS_SATZ=t=>'Das Logo des SK Rapid verwenden wir mit schriftlicher Erlaubnis des Vereins vom '+t+'.';
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
 window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','materialSturmhaube','sicherheitSturmhaube','materialFahne','sicherheitFahne','stange','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
