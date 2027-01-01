@@ -27,3 +27,9 @@ const m=[];for(const x of[...neu,...alt.spiele]){if(new Date(x.z)<start)continue
 m.sort((a,b)=>a.z<b.z?-1:1);const gleich=JSON.stringify(alt.spiele)===JSON.stringify(m);
 const stand=gleich&&Date.now()-new Date(alt.stand)<5*864e5?alt.stand:jetzt.toISOString().slice(0,10);
 writeFileSync('spielplan.json',JSON.stringify({stand,spiele:m},null,1)+'\n');console.log(m.length+' Spiele, davon '+m.filter(x=>x.s!=='aus').length+' noch offen');
+// Dieselben Termine als Kalender zum Abonnieren
+const Z=d=>new Date(d).toISOString().replace(/[-:]|\.\d+/g,''),sauber=t=>t.replace(/[\\;,]/g,x=>'\\'+x),falte=z=>{const o=[];let t='';for(const c of z){if(Buffer.byteLength(t+c)>72){o.push(t);t=' '}t+=c}o.push(t);return o.join('\r\n')};
+const kal=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//VORTEX Fanclub//Spielplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:SK Rapid Spiele (VORTEX)','REFRESH-INTERVAL;VALUE=DURATION:PT12H','X-PUBLISHED-TTL:PT12H'];
+for(const x of m){const id=(x.w+x.h+x.g+(new Date(x.z).getUTCMonth()<6?'f':'h')+j).toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g,'');
+ kal.push('BEGIN:VEVENT','UID:'+id+'@vortex','DTSTAMP:'+Z(stand),'DTSTART:'+Z(x.z),'DTEND:'+Z(new Date(x.z).getTime()+66e5),'SUMMARY:'+sauber(x.h+' – '+x.g+(x.th!==null?' '+x.th+':'+x.tg:'')),...(x.o?['LOCATION:'+sauber(x.o)]:[]),'DESCRIPTION:'+sauber(x.w+(x.s==='offen'?' (Uhrzeit noch offen)':'')),'STATUS:'+(x.s==='verschoben'?'CANCELLED':x.s==='offen'?'TENTATIVE':'CONFIRMED'),'END:VEVENT')}
+kal.push('END:VCALENDAR');writeFileSync('rapid-spielplan.ics',kal.map(falte).join('\r\n')+'\r\n');

@@ -10,15 +10,14 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--soft:#c3d8cb;--foam:#a6e83a}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:16px}body{margin:0;background:var(--deep);color:#fff;font:17px/1.6 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
+html{scroll-padding-top:76px}body{margin:0;background:var(--deep);color:#fff;font:17px/1.6 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
 h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(38px,10vw,72px)}h2{font-size:clamp(25px,5vw,34px);color:var(--foam);margin:44px 0 12px}h3{font-size:21px;margin:24px 0 6px}
 p,ul{margin:0 0 14px;max-width:70ch}ul{padding-left:22px}li{margin-bottom:6px}a{color:inherit}
-nav{display:flex;flex-wrap:wrap;gap:0 20px;padding:8px max(5vw,16px)}nav a{min-height:44px;display:flex;align-items:center;text-decoration:none}
-header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16px)}main{padding:10px max(5vw,16px) 60px;max-width:900px}
+.kopf{background:var(--bg);padding:34px max(5vw,16px)}.kopf h1{max-width:900px;margin:auto}main{padding:10px max(5vw,16px) 60px;max-width:calc(900px + 2*max(5vw,16px));margin:auto}
 .kasten{background:var(--bg);border-radius:16px;padding:20px 22px 8px;margin-top:26px}.kasten h2{margin-top:0}
 .fehlt{background:#ffe14d;color:#0a130e;font-weight:600;padding:0 6px;border-radius:4px}
-:focus-visible{outline:3px solid var(--foam);outline-offset:3px}footer{padding:24px max(5vw,16px);color:var(--soft);border-top:2px solid #ffffff22}footer a{display:inline-block;padding:10px 14px 10px 0}</style></head><body>
-<header><nav aria-label="Seite"><a href="index.html">Zur Mitgliedschaft</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav><div class="kopf"><h1>Impressum</h1></div></header>
+:focus-visible{outline:3px solid var(--foam);outline-offset:3px}footer{padding:24px max(5vw,16px);color:var(--soft);border-top:2px solid #ffffff22}footer a{display:inline-block;padding:10px 14px 10px 0}</style><link rel="stylesheet" href="stil.css?v=1"><script src="seite.js?v=1"></script></head><body>
+<!--KOPF--><div class="vk"><div class="vk-in"><a class="vk-n" href="index.html">VORTEX</a><button type="button" class="vk-k" aria-expanded="false" aria-controls="vk-m">Menü</button><nav id="vk-m" aria-label="Hauptmenü"><a href="index.html">Start</a><a href="spielplan.html">Spielplan</a><a href="mitglied.html">Mitgliederbereich</a><a href="merch.html" id="zum-shop" hidden>Shop</a></nav></div></div><!--/KOPF--><div class="kopf"><h1>Impressum</h1></div>
 <main>
 
 <p style="margin-top:24px">Informationen nach § 5 E-Commerce-Gesetz und Offenlegung nach § 25 Mediengesetz.</p>
@@ -46,6 +45,6 @@ header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16
 <h2>Datenschutz</h2>
 <p>Wie wir mit deinen Daten umgehen, steht in der <a href="datenschutz.html">Datenschutzerklärung</a>.</p>
 </main>
-<footer>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.<br><a href="index.html">Zur Mitgliedschaft</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span style="display:block;margin-top:10px">© 2026 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</span></footer>
-<script src="angaben.js?v=16"></script><script src="recht.js?v=1"></script>
+<!--FUSS--><footer class="vf"><div class="vf-in"><div><p><b>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.</b></p><p style="margin-top:10px">© 2027 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</p></div><div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#loeschen">Daten löschen</a><a href="index.html#regeln">Regeln</a><a href="pruefen.html">Ausweis prüfen</a><a href="ersteller.html">Ersteller</a></div></div></footer><!--/FUSS-->
+<script src="angaben.js?v=17"></script><script src="recht.js?v=1"></script>
 </body></html>

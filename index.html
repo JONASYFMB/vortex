@@ -13,9 +13,9 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 </style>
-<script src="config.js?v=2"></script><script src="start.js?v=8"></script><script src="karte.js?v=7"></script>
+<link rel="preload" href="fonts/knewave-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin><script src="config.js?v=2"></script><script src="start.js?v=9"></script><script src="karte.js?v=8"></script><link rel="stylesheet" href="stil.css?v=1"><script src="seite.js?v=1"></script>
 <style>
-:root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#d9202e}
+:root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--ink:#fff;--soft:#c3d8cb;--foam:#a6e83a;--hot:#a6e83a}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
@@ -28,20 +28,18 @@ p{margin:0 0 14px;max-width:62ch}
 :focus-visible{outline:3px solid var(--foam);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
+<!--KOPF--><div class="vk"><div class="vk-in"><a class="vk-n" href="index.html">VORTEX</a><button type="button" class="vk-k" aria-expanded="false" aria-controls="vk-m">Menü</button><nav id="vk-m" aria-label="Hauptmenü"><a href="index.html" aria-current="page">Start</a><a href="spielplan.html">Spielplan</a><a href="mitglied.html">Mitgliederbereich</a><a href="merch.html" id="zum-shop" hidden>Shop</a></nav></div></div><!--/KOPF-->
 <style>
-header{position:relative;overflow:hidden;display:flex;flex-direction:column;background:#0a130e}
-nav{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:0 20px;padding:8px max(5vw,16px);background:#0a130e}
-nav a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}
-.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:center;gap:0 40px;max-width:1240px;width:100%;margin:auto}
-.top img{display:block;width:100%;height:auto}
-.hero{padding:22px max(5vw,16px) 40px}
-h1{font-size:clamp(60px,10vw,100px);line-height:1;color:#fff}
-.hero p{font-size:20px;margin:12px 0 20px;max-width:42ch}
+html{scroll-padding-top:76px!important}
+.held{background:#0a130e}.held-in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:center;gap:0 44px;max-width:1240px;margin:auto}
+.held img{display:block;width:100%;height:auto}.held-t{padding:26px max(5vw,16px) 44px}@media(min-width:900px){.held-t{padding-left:0}}
+h1{font-size:clamp(60px,10vw,104px);line-height:1;color:#fff}.held p{font-size:20px;margin:12px 0 16px;max-width:42ch}.held .kl{font-size:16px;color:var(--soft);margin:0 0 22px}
+.kn{display:flex;flex-wrap:wrap;gap:12px}
+#spiel{background:var(--foam);color:#0a130e}#spiel .in{display:flex;flex-wrap:wrap;gap:8px 40px;align-items:center;padding:20px max(5vw,16px)}#spiel b{display:block;font:400 clamp(24px,4vw,34px)/1.15 Knewave,Impact,sans-serif}#spiel .r{margin-left:auto}#spiel p{margin:0}
+#bereich{background:#fff;color:#0a130e}#bereich ul{list-style:none;margin:0 0 26px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:24px 44px}#bereich p{color:#33463b;margin:4px 0 0}#bereich h3{color:#0b6b43}
 </style>
-<header>
-<nav aria-label="Seite"><a href="#ausweis">Mitglied werden</a><a href="#regeln">Regeln</a><a href="#einladen">Einladen</a><a href="merch.html" id="zum-shop" style="display:none">Shop</a></nav>
-<div class="top"><img src="img/design.jpg" width="1440" height="1200" alt="Einebeissen-Logo: Totenkopf mit Haube, Schal und grüner Jacke vor grün-weißen Strahlen"><div class="hero"><div><h1>VORTEX <span style="display:block;font-size:.5em;line-height:1.1">Mitgliedschaft</span></h1><p>Der grün-weiße Fanclub von Rapid-Fans für Rapid-Fans. Werde Mitglied und bring deine Leute mit.</p><p style="font-size:16px;color:var(--soft);margin:0 0 20px">Unabhängiger Fanclub. Nicht offiziell vom SK Rapid anerkannt und nicht mit dem Verein verbunden.</p><a class="btn" href="#ausweis">Mitglied werden</a></div></div></div>
-</header>
+<div class="held"><div class="held-in"><picture><source type="image/webp" srcset="img/design-720.webp 720w, img/design-1440.webp 1440w" sizes="(min-width:900px) 620px, 100vw"><img src="img/design.jpg" width="1440" height="1200" fetchpriority="high" alt="Einebeissen-Logo: Totenkopf mit Haube, Schal und grüner Jacke vor grün-weißen Strahlen"></picture><div class="held-t"><h1>VORTEX <span style="display:block;font-size:.5em;line-height:1.1">Mitgliedschaft</span></h1><p>Der grün-weiße Fanclub von Rapid-Fans für Rapid-Fans. Werde Mitglied und bring deine Leute mit.</p><p class="kl">Unabhängiger Fanclub. Nicht offiziell vom SK Rapid anerkannt und nicht mit dem Verein verbunden.</p><div class="kn"><a class="btn" href="#ausweis">Mitglied werden</a><a class="btn rand" href="mitglied.html">Ich bin schon dabei</a></div></div></div></div>
+<section id="spiel" aria-label="Nächstes Spiel" hidden><div class="in"><p><span id="sp-w"></span><b id="sp-p"></b></p><p id="sp-d"></p><a class="btn dunkel r" href="spielplan.html">Zum Spielplan</a></div></section>
 <style>
 .btn:disabled{opacity:.45;cursor:default}.make{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:36px;align-items:center}
 label,legend{display:block;font-weight:600;margin-bottom:6px;padding:0}
@@ -51,37 +49,43 @@ fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
 fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:400;margin:0}fieldset input{width:22px;height:22px;accent-color:var(--hot)}
 .hint{color:var(--soft);font-size:15px;margin-top:26px}
 </style>
-<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#card[hidden],#echt[hidden],#again[hidden],#weg[hidden],#noch[hidden],#geraet[hidden],#eltern[hidden]{display:none}#eltern{background:#0a130e;border-radius:16px;padding:18px 18px 2px;margin-bottom:18px}.ja{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px}.ja input{width:24px;height:24px;flex:none;accent-color:var(--hot)}.ja a,.klein a{color:inherit}#hp{position:absolute;left:-9999px}</style><div class="make">
-<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button><button class="btn" id="weg" type="button" style="background:#fff;color:#0a130e;margin-top:10px" hidden>Meine Daten löschen</button><button class="btn" id="noch" type="button" style="background:#fff;color:#0a130e;margin-top:10px">Noch jemanden anmelden</button><button class="btn" id="geraet" type="button" style="background:#fff;color:#0a130e;margin-top:10px">Auf PC oder Handy öffnen</button><p id="ger-t" role="status" style="margin-top:12px;overflow-wrap:anywhere"></p><p id="weg-t" role="status" style="margin-top:12px"></p></div><div id="andere" style="grid-column:1/-1"></div>
-<div id="fcol"><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
+<section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#st-m[hidden],#card[hidden],#echt[hidden],#again[hidden],#weg[hidden],#noch[hidden],#geraet[hidden],#eltern[hidden],#von[hidden],#spiel[hidden]{display:none}#eltern{background:#0a130e;border-radius:16px;padding:18px 18px 2px;margin-bottom:18px}.ja{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px}.ja input{width:24px;height:24px;flex:none;accent-color:var(--hot)}.ja a,.klein a{color:inherit}#hp{position:absolute;left:-9999px}</style><div class="make">
+<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><a class="btn hell" id="st-m" href="mitglied.html" hidden>Zum Mitgliederbereich</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button><button class="btn hell" id="weg" type="button" style="margin-top:10px" hidden>Meine Daten löschen</button><button class="btn hell" id="noch" type="button" style="margin-top:10px">Noch jemanden anmelden</button><button class="btn hell" id="geraet" type="button" style="margin-top:10px">Auf PC oder Handy öffnen</button><p id="ger-t" role="status" style="margin-top:12px;overflow-wrap:anywhere"></p><p id="weg-t" role="status" style="margin-top:12px"></p></div><div id="andere" style="grid-column:1/-1"></div>
+<div id="fcol"><p id="von" role="status" hidden style="background:#0a130e;border-radius:14px;padding:14px 18px;font-weight:600"></p><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
 <fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label><label><input type="radio" name="mem" id="mem-ka" value="ka">Keine Angabe</label></fieldset>
 <label for="mail">Deine E-Mail</label><input type="email" id="mail" maxlength="80" autocomplete="email">
-<p class="klein" style="font-size:15px;margin-bottom:18px">Deine E-Mail brauchen wir für Fragen und für deinen Login, falls du später 2 oder 3 Sterne bekommst. Du kannst deine Daten jederzeit löschen lassen.</p>
+<p class="klein" style="font-size:15px;margin-bottom:18px">Deine E-Mail brauchen wir für Fragen und damit du dich im Mitgliederbereich anmelden kannst. Du kannst deine Daten jederzeit löschen lassen.</p>
 <div id="hp" aria-hidden="true"><label for="web">Bitte leer lassen</label><input type="text" id="web" name="x7" tabindex="-1" autocomplete="one-time-code" data-lpignore="true"></div>
 <label class="ja" for="ds"><input type="checkbox" id="ds"><span>Ich bin mindestens 14 Jahre alt und stimme zu, dass VORTEX meine Angaben für die Mitgliedschaft speichert und verwendet. Ich kann das jederzeit widerrufen. Mehr dazu in der <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
-<button class="btn" id="send" type="button" style="margin-top:18px">Anfrage stellen</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="klein" style="font-size:15px;margin-top:10px">Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer und Mitglieder, die er dafür bestimmt, können sie lesen.</p><p class="klein" style="font-size:15px;margin-top:10px"><b>Schon auf einem anderen Gerät angemeldet?</b> Öffne dort diese Seite, tippe auf „Auf PC oder Handy öffnen“ und schick dir den Link selbst.</p></div>
+<button class="btn" id="send" type="button" style="margin-top:18px">Anfrage stellen</button><p id="smsg" role="status" style="margin-top:12px"></p><p class="klein" style="font-size:15px;margin-top:10px">Deine Angaben werden in der Datenbank des Clubs bei Google Firebase gespeichert. Nur der Gründer und Mitglieder, die er dafür bestimmt, können sie lesen.</p><p class="klein" style="font-size:15px;margin-top:10px"><b>Schon Mitglied?</b> Dann geh in den <a href="mitglied.html">Mitgliederbereich</a>. <b>Anfrage auf einem anderen Gerät gestellt?</b> Öffne dort diese Seite, tippe auf „Auf PC oder Handy öffnen“ und schick dir den Link selbst.</p></div>
 <div><div id="echt" hidden></div><div id="card" style="min-height:200px"></div>
 <p class="hint">So sieht dein Ausweis aus. Verschickt wird erst etwas, wenn du die Anfrage stellst.</p></div>
 </div></div></section>
+<section class="band" id="bereich"><div class="in"><h2>Das bekommst du als Mitglied</h2><ul>
+<li class="vx-w"><h3>Digitaler Ausweis</h3><p>Mit eigener Nummer und QR-Code. Immer am Handy dabei.</p></li>
+<li class="vx-w"><h3>Neuigkeiten und Termine</h3><p>Was im Fanclub los ist, auf Wunsch mit Nachricht aufs Handy.</p></li>
+<li class="vx-w"><h3>Mitbestimmen</h3><p>Stimm über Schaldesigns und Aktionen ab.</p></li>
+<li class="vx-w"><h3>Eigener Einladungslink</h3><p>Hol deine Freunde dazu und sieh, wie viele es schon sind.</p></li></ul>
+<a class="btn dunkel" href="mitglied.html">Zum Mitgliederbereich</a></div></section>
 <style>
 #regeln{background:var(--deep)}#regeln ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 48px}
 #regeln p{color:var(--soft);margin:6px 0 0}
 </style>
 <section class="band" id="regeln"><div class="in"><h2>Fünf Regeln, die für alle gelten</h2><ul>
-<li><h3>Respekt zuerst</h3><p>Keine Beleidigungen, kein Mobbing, keine Diskriminierung.</p></li>
-<li><h3>Privates bleibt privat</h3><p>Teile keine Adressen, Nummern, Chats oder Fotos anderer ohne deren Zustimmung.</p></li>
-<li><h3>Kein Spam</h3><p>Werbung und Links zu eigenen Projekten nur nach Absprache mit dem Team.</p></li>
-<li><h3>Kein Geld, keine Passwörter</h3><p>Das Team fragt dich nie danach. Melde jeden, der es versucht.</p></li>
-<li><h3>Probleme melden</h3><p>Sprich das Team an. Erst Hinweis, dann Pause, dann Ausschluss. Bei schweren Fällen sofort.</p></li>
+<li class="vx-w"><h3>Respekt zuerst</h3><p>Keine Beleidigungen, kein Mobbing, keine Diskriminierung.</p></li>
+<li class="vx-w"><h3>Privates bleibt privat</h3><p>Teile keine Adressen, Nummern, Chats oder Fotos anderer ohne deren Zustimmung.</p></li>
+<li class="vx-w"><h3>Kein Spam</h3><p>Werbung und Links zu eigenen Projekten nur nach Absprache mit dem Team.</p></li>
+<li class="vx-w"><h3>Kein Geld, keine Passwörter</h3><p>Das Team fragt dich nie danach. Melde jeden, der es versucht.</p></li>
+<li class="vx-w"><h3>Probleme melden</h3><p>Sprich das Team an. Erst Hinweis, dann Pause, dann Ausschluss. Bei schweren Fällen sofort.</p></li>
 </ul></div></section>
 <style>
 #einladen{background:var(--foam);color:#0a130e}#msg{background:#fff;border-radius:14px;padding:20px;margin:0 0 18px;max-width:640px;white-space:pre-line}
-#copy{background:#0a130e;color:#fff}footer{padding:28px max(5vw,16px);background:var(--deep);color:var(--soft)}
+
 </style>
 <section class="band" id="einladen"><div class="in"><h2>Hol deine Leute dazu</h2>
 <div id="msg">Hey! Ich bin jetzt bei VORTEX, dem unabhängigen grün-weißen Fanclub von Rapid-Fans für Rapid-Fans. Einebeissen!
 Komm dazu!</div>
-<button class="btn" id="copy">Text kopieren</button></div></section>
-<footer><div class="in">VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid. <a href="ersteller.html" style="color:inherit;display:inline-block;padding:10px 0">Ersteller</a><span style="display:block"><a href="impressum.html" style="color:inherit;display:inline-block;padding:10px 14px 10px 0">Impressum</a><a href="datenschutz.html" style="color:inherit;display:inline-block;padding:10px 14px 10px 0">Datenschutz</a><a href="datenschutz.html#loeschen" style="color:inherit;display:inline-block;padding:10px 0">Daten löschen</a></span><span style="display:block;margin-top:10px">© 2026 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</span></div></footer>
-<script src="glocke.js?v=3"></script><script src="club.js?v=8"></script>
+<button class="btn dunkel" id="copy">Text kopieren</button></div></section>
+<!--FUSS--><footer class="vf"><div class="vf-in"><div><p><b>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.</b></p><p style="margin-top:10px">© 2027 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</p></div><div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#loeschen">Daten löschen</a><a href="index.html#regeln">Regeln</a><a href="pruefen.html">Ausweis prüfen</a><a href="ersteller.html">Ersteller</a></div></div></footer><!--/FUSS-->
+<script src="spielplan.js?v=1"></script><script src="glocke.js?v=3"></script><script src="club.js?v=9"></script>
 </body></html>

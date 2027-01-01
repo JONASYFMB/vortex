@@ -1,0 +1,28 @@
+/* Aussehen der neuen Seiten: Spielplan, Mitgliederbereich, Karten-Prüfung */
+@font-face{font-family:Knewave;font-weight:400;font-display:swap;src:url(fonts/knewave-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
+:root{color-scheme:dark}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#0b6b43;color:#fff;font:17px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.12;margin:0}h1{font-size:clamp(44px,9vw,84px)}h2{font-size:clamp(28px,5vw,40px);margin:44px 0 16px}h3{font-size:24px}
+p{margin:0 0 14px;max-width:64ch}a{color:inherit}.in{max-width:1000px;margin:auto}main{padding:28px max(5vw,16px) 64px;min-height:50vh}main.in{max-width:calc(1000px + 2*max(5vw,16px))}
+.titel{background:#0a130e;padding:34px max(5vw,16px) 30px}.titel p{color:#c3d8cb;margin:8px 0 0;font-size:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:99px;font:600 17px Outfit,sans-serif;text-decoration:none;cursor:pointer}
+.zeile{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 14px}.klein{font-size:15px;color:#d5ebe0}.leer{color:#d5ebe0}
+:focus-visible{outline:3px solid #a6e83a;outline-offset:3px}
+.gross{background:#0a130e;border-radius:20px;padding:26px clamp(18px,4vw,36px)}.gross .wett{color:#a6e83a;font-weight:600;margin:0}.gross .paar{font:400 clamp(28px,6vw,50px)/1.12 Knewave,Impact,sans-serif;margin:8px 0 10px}.gross p{margin:0;font-size:19px}.gross .noch{color:#a6e83a;font-weight:600;margin-top:10px}
+.liste{border-top:2px solid #ffffff3d}.spiel{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:4px 18px;align-items:center;padding:14px 0;border-bottom:1px solid #ffffff3d}.spiel .wann{font-weight:600}.spiel .wann small,.spiel .wer small{display:block;font-weight:400;font-size:15px;color:#d5ebe0}.spiel .wer{font-size:19px}.spiel .wer b{font-weight:600}.spiel .erg{font:400 28px/1 Knewave,Impact,sans-serif;white-space:nowrap}.spiel .ical{min-height:44px;padding:0 14px;border:2px solid #ffffff80;border-radius:99px;background:none;color:#fff;font:600 15px Outfit,sans-serif;cursor:pointer}.spiel .ical:hover{border-color:#fff;background:#ffffff1a}
+@media(max-width:560px){.spiel{grid-template-columns:minmax(0,1fr) auto}.spiel .wann{grid-column:1/-1}.spiel .wann small{display:inline;margin-left:8px}}
+/* Formulare */
+label{display:block;font-weight:600;margin:16px 0 6px}input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:50px;padding:11px 14px;border:2px solid #a9d6bf;border-radius:12px;background:#0a130e;color:#fff;font:16px/1.4 Outfit,sans-serif}input[readonly]{opacity:.75}
+.box{background:#0a130e;border-radius:20px;padding:clamp(20px,4vw,36px);max-width:560px;margin:10px auto}.box h2{margin:0 0 10px}.melde{font-weight:600;min-height:1.5em;margin:14px 0 0}
+/* Mitgliederbereich */
+#reiter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1*max(5vw,16px)) 26px;padding:4px max(5vw,16px)}#reiter::-webkit-scrollbar{display:none}#reiter button{flex:none;min-height:46px;padding:0 20px;border:2px solid #ffffff66;border-radius:99px;background:none;color:#fff;font:600 16px Outfit,sans-serif;cursor:pointer;transition:background .18s,color .18s}#reiter button:hover{background:#ffffff1a}#reiter button[aria-selected=true]{background:#fff;color:#0a130e;border-color:#fff}#reiter span{background:#a6e83a;color:#0a130e;border-radius:99px;padding:1px 9px;margin-left:8px;font-size:14px}
+.feld{animation:vx-rein .35s cubic-bezier(.2,.7,.3,1)}.feld>h2:first-child{margin-top:0}
+.zwei{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:28px 44px;align-items:start}
+dl.daten{margin:0;border-top:2px solid #ffffff3d}dl.daten div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #ffffff3d}dl.daten dt{color:#d5ebe0}dl.daten dd{margin:0;font-weight:600;text-align:right}
+.beitrag{padding:22px 0;border-bottom:1px solid #ffffff3d}.beitrag:first-child{padding-top:0}.beitrag time{color:#a6e83a;font-weight:600;font-size:15px}.beitrag p{white-space:pre-line;margin:8px 0 0}
+.wahl{display:grid;gap:10px;margin:14px 0}.wahl.bilder{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.wahl button{position:relative;overflow:hidden;display:block;width:100%;min-height:54px;padding:12px 18px;border:2px solid #ffffff80;border-radius:14px;background:#0a130e;color:#fff;font:600 17px/1.3 Outfit,sans-serif;text-align:left;cursor:pointer}.wahl button:hover:not(:disabled){border-color:#a6e83a}.wahl button:disabled{cursor:default}.wahl button.mein{border-color:#a6e83a}.wahl i{position:absolute;inset:0 auto 0 0;background:#0b6b43;transition:width .5s;z-index:0}.wahl span{position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px}.wahl img{position:relative;z-index:1;display:block;width:100%;aspect-ratio:3/2;object-fit:contain;background:#000;border-radius:8px;margin-bottom:10px}
+#k-box img{box-shadow:0 14px 40px #0006}
+.zeichen{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;background:#a6e83a;color:#0a130e;font:600 52px/1 Outfit,sans-serif}.zeichen.nein{background:#fff}
+#mehr{margin:20px 0 14px}

@@ -20,10 +20,10 @@ jobs:
         with: { node-version: 22 }
       - run: node werkzeug/spielplan.mjs
       - run: |
-          [ -z "$(git status --porcelain spielplan.json)" ] && exit 0
+          [ -z "$(git status --porcelain spielplan.json rapid-spielplan.ics)" ] && exit 0
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add spielplan.json
+          git add spielplan.json rapid-spielplan.ics
           git commit -m 'Spielplan aktualisiert'
           git pull --rebase
           git push

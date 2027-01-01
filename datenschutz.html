@@ -10,15 +10,14 @@
 @font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2)}
 @font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2)}
 :root{color-scheme:dark;--bg:#0b6b43;--deep:#0a130e;--soft:#c3d8cb;--foam:#a6e83a}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html{scroll-padding-top:16px}body{margin:0;background:var(--deep);color:#fff;font:17px/1.6 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
+html{scroll-padding-top:76px}body{margin:0;background:var(--deep);color:#fff;font:17px/1.6 Outfit,system-ui,sans-serif;overflow-wrap:anywhere}
 h1,h2,h3{font-family:Knewave,Impact,sans-serif;font-weight:400;line-height:1.15;margin:0}h1{font-size:clamp(38px,10vw,72px)}h2{font-size:clamp(25px,5vw,34px);color:var(--foam);margin:44px 0 12px}h3{font-size:21px;margin:24px 0 6px}
 p,ul{margin:0 0 14px;max-width:70ch}ul{padding-left:22px}li{margin-bottom:6px}a{color:inherit}
-nav{display:flex;flex-wrap:wrap;gap:0 20px;padding:8px max(5vw,16px)}nav a{min-height:44px;display:flex;align-items:center;text-decoration:none}
-header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16px)}main{padding:10px max(5vw,16px) 60px;max-width:900px}
+.kopf{background:var(--bg);padding:34px max(5vw,16px)}.kopf h1{max-width:900px;margin:auto}main{padding:10px max(5vw,16px) 60px;max-width:calc(900px + 2*max(5vw,16px));margin:auto}
 .kasten{background:var(--bg);border-radius:16px;padding:20px 22px 8px;margin-top:26px}.kasten h2{margin-top:0}
 .fehlt{background:#ffe14d;color:#0a130e;font-weight:600;padding:0 6px;border-radius:4px}
-:focus-visible{outline:3px solid var(--foam);outline-offset:3px}footer{padding:24px max(5vw,16px);color:var(--soft);border-top:2px solid #ffffff22}footer a{display:inline-block;padding:10px 14px 10px 0}</style></head><body>
-<header><nav aria-label="Seite"><a href="index.html">Zur Mitgliedschaft</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a></nav><div class="kopf"><h1>Datenschutz</h1></div></header>
+:focus-visible{outline:3px solid var(--foam);outline-offset:3px}footer{padding:24px max(5vw,16px);color:var(--soft);border-top:2px solid #ffffff22}footer a{display:inline-block;padding:10px 14px 10px 0}</style><link rel="stylesheet" href="stil.css?v=1"><script src="seite.js?v=1"></script></head><body>
+<!--KOPF--><div class="vk"><div class="vk-in"><a class="vk-n" href="index.html">VORTEX</a><button type="button" class="vk-k" aria-expanded="false" aria-controls="vk-m">Menü</button><nav id="vk-m" aria-label="Hauptmenü"><a href="index.html">Start</a><a href="spielplan.html">Spielplan</a><a href="mitglied.html">Mitgliederbereich</a><a href="merch.html" id="zum-shop" hidden>Shop</a></nav></div></div><!--/KOPF--><div class="kopf"><h1>Datenschutz</h1></div>
 <main>
 
 <div class="kasten"><h2 style="color:#fff">Kurz und einfach</h2><ul>
@@ -48,6 +47,15 @@ header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16
 <p>Eltern können jederzeit Auskunft verlangen, die Zustimmung widerrufen und die Daten löschen lassen.</p>
 <h2>5. Digitale Mitgliedskarte</h2>
 <p>Deine Karte zeigt Name, Mitgliedsnummer, Beitrittsdatum und, falls vorhanden, deinen Rang. Du öffnest sie über einen langen geheimen Link. Er steht in keiner Liste und ist für Suchmaschinen gesperrt. <b>Jeder, der den Link kennt, sieht die Karte.</b> Teile ihn also nur mit Leuten, denen du vertraust. Auf Wunsch sperren wir den alten Link und geben dir einen neuen.</p>
+<p><b>QR-Code:</b> Auf der Karte ist ein QR-Code. Wer ihn scannt, sieht auf der Seite „Ausweis prüfen“ nur, ob die Mitgliedschaft gilt, und die Mitgliedsnummer. Im Code steht ein zufälliger Schlüssel, kein Name und keine E-Mail. Endet die Mitgliedschaft, gilt er nicht mehr.</p>
+<h2 id="konto">Mitgliederbereich</h2>
+<p>Den Mitgliederbereich kannst du nutzen, musst du aber nicht. Dafür legst du ein Konto mit deiner E-Mail und einem Passwort an und bestätigst die E-Mail. Die Anmeldung läuft über Firebase Authentication von Google. Dein Passwort sehen wir nie.</p>
+<ul><li><b>Profil:</b> Du siehst deine eigenen Daten, kannst Name und Rapid-Angabe ändern, alles herunterladen oder selbst austreten. Andere Mitglieder siehst du nicht, und sie sehen dich nicht.</li>
+<li><b>Abstimmungen:</b> Wir speichern deine Stimme mit einer zufälligen Kontonummer, nicht mit deinem Namen. Andere Mitglieder sehen nur die Ergebnisse. Technisch könnte der Gründer eine Stimme über die Kontonummer zuordnen, er macht das aber nicht.</li>
+<li><b>Einladungslink:</b> Darin steht deine Mitgliedsnummer. Meldet sich jemand damit an, speichern wir bei dieser Person die Nummer. Der Gründer sieht dadurch, wer wen eingeladen hat. Du siehst nur, wie viele es sind.</li>
+<li><b>Benachrichtigungen:</b> Schaltest du sie ein, speichert ein Skript im Google-Konto des Gründers (Google Apps Script) deine E-Mail und die Push-Adresse deines Browsers. In der Nachricht steht nur, dass es etwas Neues gibt. Schaltest du sie aus oder trittst du aus, wird das gelöscht.</li></ul>
+<p><b>Rechtsgrundlage:</b> deine Einwilligung, weil du das Konto selbst anlegst und die Funktionen selbst einschaltest (Art. 6 Abs. 1 lit. a DSGVO). Du kannst sie jederzeit widerrufen, indem du etwas ausschaltest oder dein Konto löschst.</p>
+<p><b>Spielplan:</b> Die Termine liegen auf unserer eigenen Seite. Beim Öffnen werden keine Daten an andere Anbieter geschickt. Abonnierst du den Kalender, fragt deine Kalender-App ihn regelmäßig bei GitHub ab.</p>
 <h2>6. Sterne, Rang und Login</h2>
 <p>Mitglieder mit 2 oder 3 Sternen helfen im Club mit. Dafür speichern wir ihre E-Mail-Adresse mit der Sternezahl. Sie melden sich mit E-Mail und Passwort an. Die Anmeldung läuft über Firebase Authentication von Google. Dein Passwort sehen wir nie.</p>
 <p><b>Manager- und Chef-Seite:</b> Fragst du dort einen Zugang an, speichern wir deinen Namen, das Datum, eine Prüfzahl und die gewünschte Aufgabe. Dein Gerät bekommt dafür ein zufälliges Konto bei Firebase, ohne deine E-Mail. Nur der Gründer sieht die Anfrage. Lehnt er sie ab, löscht er sie. Mit „Zugang beenden“ löschst du alles davon selbst.</p>
@@ -65,12 +73,13 @@ header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16
 <p><b>Daten außerhalb der EU:</b> Unsere Datenbank liegt in Rechenzentren in Europa. Google und GitHub können Daten, vor allem bei der Anmeldung und in Protokollen, auch in den USA verarbeiten. Google ist nach dem EU-US Data Privacy Framework zertifiziert und verwendet zusätzlich Standardvertragsklauseln der EU. Mehr dazu: <a href="https://firebase.google.com/support/privacy" rel="noopener">Datenschutz bei Firebase</a>.</p>
 <h2>9. Was auf deinem Gerät gespeichert wird</h2>
 <p>Wir verwenden keine Cookies für Werbung oder Statistik. Im Speicher deines Browsers liegt nur, was für die Funktionen nötig ist. Dafür ist keine Einwilligung vorgeschrieben (§ 165 Abs. 3 TKG 2021).</p>
-<ul><li><b>vortex-anfrage</b> und <b>vortex-weitere:</b> geheimer Schlüssel, Name und Rapid-Angabe deiner Anfrage, damit du die Antwort siehst</li><li><b>vortex-login</b> und Anmeldedaten von Firebase: nur wenn du dich im Ersteller, auf der Manager- oder auf der Chef-Seite anmeldest</li><li><b>vortex-glocke:</b> nur wenn du im Ersteller Benachrichtigungen einschaltest</li><li><b>vortex-finger:</b> nur wenn du den Fingerabdruck einrichtest</li><li><b>vortex-zahlung:</b> nur bei einer offenen Bestellung im Shop</li></ul>
+<ul><li><b>vortex-anfrage</b> und <b>vortex-weitere:</b> geheimer Schlüssel, Name und Rapid-Angabe deiner Anfrage, damit du die Antwort siehst</li><li><b>vortex-login</b> und Anmeldedaten von Firebase: nur wenn du dich im Ersteller, auf der Manager- oder auf der Chef-Seite anmeldest</li><li><b>vortex-glocke:</b> nur wenn du im Ersteller Benachrichtigungen einschaltest</li><li><b>vortex-finger:</b> nur wenn du den Fingerabdruck einrichtest</li><li><b>vortex-zahlung:</b> nur bei einer offenen Bestellung im Shop</li><li><b>vortex-gelesen</b> und <b>vortex-glocke-n:</b> bis wann du Neuigkeiten gelesen hast und ob Benachrichtigungen an sind, nur im Mitgliederbereich</li><li><b>vortex-von</b> und <b>vortex-shop:</b> die Nummer aus einem Einladungslink und ob der Shop offen ist, nur bis du den Tab schließt</li></ul>
 <p>Das bleibt dort, bis du es löschst, dich abmeldest oder die Browserdaten leerst.</p>
 <h2>10. Wie lange speichern wir?</h2>
 <ul><li><b>Abgelehnte Anfragen:</b> werden sofort gelöscht. Es bleibt nur ein Vermerk ohne Namen, damit du die Antwort siehst.</li><li><b>Offene Anfragen:</b> höchstens 3 Monate.</li><li><b>Mitglieder:</b> bis du austrittst, die Einwilligung widerrufst oder wir die Mitgliedschaft beenden.</li><li><b>Bestellungen:</b> bis sie abgewickelt sind. Bezahlte Bestellungen mit Beleg müssen wir nach der Bundesabgabenordnung 7 Jahre aufheben.</li><li><b>E-Mails:</b> bis dein Anliegen erledigt ist.</li></ul>
 <div class="kasten" id="loeschen"><h2 style="color:#fff">11. Daten löschen lassen</h2>
-<p><b>Am schnellsten:</b> Öffne die <a href="index.html#ausweis">Club-Seite</a> auf dem Gerät, mit dem du die Anfrage gestellt hast, oder öffne deine Karte. Tippe dort zweimal auf <b>„Meine Daten löschen“</b>. Der Gründer sieht die Anfrage sofort.</p>
+<p><b>Sofort selbst:</b> Melde dich im <a href="mitglied.html#daten">Mitgliederbereich</a> an und geh auf „Meine Daten“. Dort kannst du austreten und alles löschen.</p>
+<p><b>Ohne Konto:</b> Öffne die <a href="index.html#ausweis">Club-Seite</a> auf dem Gerät, mit dem du die Anfrage gestellt hast, oder öffne deine Karte. Tippe dort zweimal auf <b>„Meine Daten löschen“</b>. Der Gründer sieht die Anfrage sofort.</p>
 <p><b>Oder per E-Mail</b> an <span data-a="mail" class="fehlt">[E-MAIL]</span>. Schreib am besten von der Adresse, mit der du Mitglied geworden bist.</p>
 <p>Wir löschen so schnell wie möglich, spätestens innerhalb eines Monats. Gelöscht werden deine Angaben, deine Karte und deine Sterne. Hast du ein Login für den Ersteller, kannst du es dort mit „Mein Konto löschen“ selbst entfernen.</p></div>
 <h2>12. Deine Rechte</h2>
@@ -79,8 +88,8 @@ header{background:var(--deep)}.kopf{background:var(--bg);padding:34px max(5vw,16
 <p><b>Beschwerde:</b> Glaubst du, dass wir etwas falsch machen, kannst du dich an die Behörde wenden: Österreichische Datenschutzbehörde, Barichgasse 40-42, 1030 Wien, <a href="mailto:dsb@dsb.gv.at">dsb@dsb.gv.at</a>, <a href="https://www.dsb.gv.at/" rel="noopener">www.dsb.gv.at</a>.</p>
 <h2>13. Sicherheit und Entscheidungen</h2>
 <p>Die Verbindung ist verschlüsselt. Zugriffsregeln in der Datenbank legen fest, wer was sehen darf. Es gibt keine automatischen Entscheidungen und kein Profiling: Über jede Anfrage entscheidet ein Mensch.</p>
-<p style="color:var(--soft)">Stand: 30. Dezember 2026</p>
+<p style="color:var(--soft)">Stand: 1. Jänner 2027</p>
 </main>
-<footer>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.<br><a href="index.html">Zur Mitgliedschaft</a><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><span style="display:block;margin-top:10px">© 2026 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</span></footer>
-<script src="angaben.js?v=16"></script><script src="recht.js?v=1"></script>
+<!--FUSS--><footer class="vf"><div class="vf-in"><div><p><b>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.</b></p><p style="margin-top:10px">© 2027 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</p></div><div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#loeschen">Daten löschen</a><a href="index.html#regeln">Regeln</a><a href="pruefen.html">Ausweis prüfen</a><a href="ersteller.html">Ersteller</a></div></div></footer><!--/FUSS-->
+<script src="angaben.js?v=17"></script><script src="recht.js?v=1"></script>
 </body></html>

@@ -1,0 +1,19 @@
+// Zeigt spielplan.json an. Die Datei wird von .github/workflows/spielplan.yml automatisch erneuert.
+window.vxSpiele=(()=>{const tag=d=>d.toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'short'}),uhr=d=>d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+ const laden=async()=>{const r=await fetch('spielplan.json',{cache:'no-cache'});if(!r.ok)throw Error();const j=await r.json();return{stand:j.stand,spiele:j.spiele.map(s=>({...s,d:new Date(s.z)}))}};
+ // Ein Spiel gilt zwei Stunden nach Anpfiff als vorbei, auch wenn das Ergebnis noch fehlt
+ const naechste=l=>l.filter(s=>s.s!=='aus'&&s.s!=='verschoben'&&s.d.getTime()>Date.now()-72e5);
+ const noch=d=>{const a=new Date(d);a.setHours(0,0,0,0);const b=new Date();b.setHours(0,0,0,0);const n=Math.round((a-b)/864e5);return n<=0?'Heute!':n===1?'Morgen!':'Noch '+n+' Tage'};
+ const Z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),sauber=t=>String(t).replace(/[\\;,]/g,m=>'\\'+m).replace(/\r?\n/g,'\\n');
+ // Kalender-Datei für einen einzelnen Termin
+ const ics=({titel,start,ende,ort,text,id})=>{const ganz=typeof start==='string',k=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//VORTEX Fanclub//DE','BEGIN:VEVENT','UID:'+id+'@vortex','DTSTAMP:'+Z(new Date()),ganz?'DTSTART;VALUE=DATE:'+start.replace(/-/g,''):'DTSTART:'+Z(start),...(ganz?[]:['DTEND:'+Z(ende)]),'SUMMARY:'+sauber(titel),...(ort?['LOCATION:'+sauber(ort)]:[]),...(text?['DESCRIPTION:'+sauber(text)]:[]),'END:VEVENT','END:VCALENDAR'],a=document.createElement('a'),u=URL.createObjectURL(new Blob([k.join('\r\n')+'\r\n'],{type:'text/calendar'}));a.href=u;a.download='VORTEX_Termin.ics';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+ return{laden,naechste,noch,tag,uhr,ics}})();
+{const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+if($('kommt'))vxSpiele.laden().then(({stand,spiele})=>{const S=vxSpiele,n=S.naechste(spiele),war=spiele.filter(s=>s.s==='aus').reverse(),versch=spiele.filter(s=>s.s==='verschoben'&&s.d>new Date(Date.now()-60*864e5));
+ const reihe=(s,kommt)=>{const r=el('div','spiel'),w=el('div','wann',S.tag(s.d)),g=el('div','wer'),p=el('span');w.append(el('small','',s.s==='verschoben'?'verschoben':s.s==='offen'?'Uhrzeit offen':S.uhr(s.d)+' Uhr'));const m=x=>el(x==='SK Rapid'?'b':'span','',x);p.append(m(s.h),' gegen ',m(s.g));g.append(p,el('small','',[s.w,s.o].filter(Boolean).join(' · ')));r.append(w,g);
+  if(kommt&&s.s!=='verschoben'){const b=el('button','ical','Merken');b.type='button';b.setAttribute('aria-label',s.h+' gegen '+s.g+' in den Kalender eintragen');b.onclick=()=>S.ics({titel:s.h+' – '+s.g,start:s.d,ende:new Date(s.d.getTime()+66e5),ort:s.o,text:s.w,id:'spiel-'+Z(s)});r.append(b)}else if(s.th!==null)r.append(el('div','erg',s.th+' : '+s.tg));return r};
+ const Z=s=>s.z.slice(0,10)+s.h.length+s.g.length;
+ if(n[0]){const s=n[0],b=$('naechstes');b.append(el('p','wett','Nächstes Spiel · '+s.w),el('div','paar',s.h+' gegen '+s.g),el('p','',s.d.toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'})+(s.s==='offen'?'':' um '+S.uhr(s.d)+' Uhr')+(s.o?', '+s.o:'')),el('p','noch',S.noch(s.d)));b.hidden=false}
+ $('kommt').replaceChildren(...(n.length||versch.length?[...n,...versch].map(s=>reihe(s,true)):[el('p','leer','Gerade sind keine Termine bekannt. Sobald sie feststehen, erscheinen sie hier.')]));
+ const zeig=a=>$('war').replaceChildren(...(war.length?(a?war:war.slice(0,5)).map(s=>reihe(s)):[el('p','leer','Noch keine Ergebnisse in dieser Saison.')]));zeig();$('mehr').hidden=war.length<=5;$('mehr').onclick=()=>{zeig(true);$('mehr').hidden=true};
+ $('stand').textContent='Zuletzt geprüft am '+stand.split('-').reverse().join('.')+'.'}).catch(()=>{$('kommt').replaceChildren(el('p','leer','Der Spielplan konnte nicht geladen werden. Prüfe dein Internet und lade die Seite neu.'))});}

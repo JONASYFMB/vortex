@@ -1,7 +1,7 @@
 // VORTEX Benachrichtigungen. Dieses Skript läuft in deinem Google-Konto und schickt Push-Nachrichten an dein Team.
 // Du musst hier nichts ändern.
 const PROJEKT = 'vortex-e470f', API = 'AIzaSyDeLN--PFKR7yCVdV7qJLS0P78d_6qvMY0', GRUENDER = 'ghost4ops8@gmail.com';
-const TEXT = { m: 'Neue Mitgliedsanfrage', p: 'Neue Bestellung oder Widerruf im Shop' };
+const TEXT = { m: 'Neue Mitgliedsanfrage', p: 'Neue Bestellung oder Widerruf im Shop', n: 'Es gibt Neuigkeiten im Mitgliederbereich' };
 const ERLAUBT = /^https:\/\/(fcm\.googleapis\.com|jmt17\.google\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)\//;
 
 function doGet() { return antwort({ ok: true }); }
@@ -15,7 +15,7 @@ function speicher() { return PropertiesService.getScriptProperties(); }
 function machen(d) {
   // Von der Club-Seite und vom Shop: nur "es gibt etwas Neues", höchstens alle 10 Sekunden
   if (d.t === 'neu') {
-    if (!TEXT[d.a]) return { ok: false };
+    if (d.a !== 'm' && d.a !== 'p') return { ok: false };
     const c = CacheService.getScriptCache();
     if (c.get('neu' + d.a)) return { ok: true };
     c.put('neu' + d.a, '1', 10);
@@ -23,18 +23,33 @@ function machen(d) {
     return { ok: true };
   }
   if (d.t === 'key') return { ok: true, k: b64(schluessel().pub) };
+  // Mitglieder melden ihr Gerät für Neuigkeiten an oder ab
+  if (d.t === 'news') {
+    const mail = mitglied(d.token), s = d.sub || {}, id = 'g_' + hex(sha(utf(String(s.endpoint)))).slice(0, 40), da = speicher().getProperty(id), g = da ? JSON.parse(da) : null;
+    const rest = g ? g.a.filter(function (x) { return x !== 'n'; }) : [];
+    if (d.an !== true && !rest.length) { speicher().deleteProperty(id); return { ok: true }; }
+    if (!ERLAUBT.test(s.endpoint) || un64(s.p256dh).length !== 65 || un64(s.auth).length !== 16) throw Error('Adresse des Browsers ungültig');
+    speicher().setProperty(id, JSON.stringify({ e: s.endpoint, p: s.p256dh, u: s.auth, a: d.an === true ? rest.concat('n') : rest, w: rest.length ? g.w : mail, z: Date.now() }));
+    return { ok: true };
+  }
   // Alles andere nur für angemeldete Leute mit Rechten
   const w = wer(d.token);
+  // Nur der Gründer darf allen Mitgliedern eine Neuigkeit melden
+  if (d.t === 'neuigkeit') {
+    if (w.st !== 9) throw Error('Keine Rechte');
+    return { ok: true, n: senden('n', TEXT.n).filter(function (c) { return c >= 200 && c < 300; }).length };
+  }
   if (d.t === 'geraet') {
     const s = d.sub || {}, id = 'g_' + hex(sha(utf(String(s.endpoint)))).slice(0, 40);
     const arten = (d.arten || []).filter(function (a) { return a === 'm' || (a === 'p' && w.st >= 3); });
     if (!arten.length) { speicher().deleteProperty(id); return { ok: true }; }
     if (!ERLAUBT.test(s.endpoint) || un64(s.p256dh).length !== 65 || un64(s.auth).length !== 16) throw Error('Adresse des Browsers ungültig');
-    speicher().setProperty(id, JSON.stringify({ e: s.endpoint, p: s.p256dh, u: s.auth, a: arten, w: w.mail }));
+    const da = speicher().getProperty(id), news = da && JSON.parse(da).a.indexOf('n') >= 0;
+    speicher().setProperty(id, JSON.stringify({ e: s.endpoint, p: s.p256dh, u: s.auth, a: news ? arten.concat('n') : arten, w: w.mail, z: Date.now() }));
     return { ok: true };
   }
   if (d.t === 'test') {
-    if (!TEXT[d.a] || (d.a === 'p' && w.st < 3)) throw Error('Keine Rechte');
+    if ((d.a !== 'm' && d.a !== 'p') || (d.a === 'p' && w.st < 3)) throw Error('Keine Rechte');
     return { ok: true, n: senden(d.a, 'Test: ' + TEXT[d.a], String(d.endpoint)) };
   }
   // Der Gründer schickt die aktuellen Sterne, damit niemand ohne Rechte weiter Meldungen bekommt
@@ -44,7 +59,7 @@ function machen(d) {
       if (id.indexOf('g_') !== 0) return;
       const g = JSON.parse(alle[id]);
       if (g.w === GRUENDER) return;
-      const r = Number((d.team || {})[g.w]) || 0, a = g.a.filter(function (x) { return r >= (x === 'p' ? 3 : 2); });
+      const r = Number((d.team || {})[g.w]) || 0, a = g.a.filter(function (x) { return x === 'n' || r >= (x === 'p' ? 3 : 2); });
       if (!a.length) speicher().deleteProperty(id);
       else if (a.length !== g.a.length) { g.a = a; speicher().setProperty(id, JSON.stringify(g)); }
     });
@@ -69,6 +84,19 @@ function wer(token) {
   return { mail: mail, st: st };
 }
 
+// Gehört die bestätigte E-Mail zu einem Mitglied? Gelesen wird mit den Rechten der Person selbst.
+function mitglied(token) {
+  const r = UrlFetchApp.fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=' + API, { method: 'post', contentType: 'application/json', payload: JSON.stringify({ idToken: String(token) }), muteHttpExceptions: true });
+  const u = r.getResponseCode() === 200 ? (JSON.parse(r.getContentText()).users || [])[0] : null;
+  if (!u || !u.emailVerified) throw Error('Nicht angemeldet');
+  const mail = String(u.email).toLowerCase();
+  if (mail === GRUENDER) return mail;
+  const lies = function (pfad) { const t = UrlFetchApp.fetch('https://firestore.googleapis.com/v1/projects/' + PROJEKT + '/databases/(default)/documents/' + pfad, { headers: { Authorization: 'Bearer ' + token }, muteHttpExceptions: true }); return t.getResponseCode() === 200 ? JSON.parse(t.getContentText()).fields || {} : {}; };
+  const m = lies('mails/' + encodeURIComponent(mail)), p = m.id ? lies('people/' + encodeURIComponent(m.id.stringValue)) : {};
+  if (!p.status || p.status.stringValue !== 'mitglied') throw Error('Kein Mitglied');
+  return mail;
+}
+
 // An alle passenden Geräte schicken, oder nur an das eine beim Test
 function senden(art, text, nur) {
   const alle = speicher().getProperties(), ids = [], anfragen = [];
@@ -76,8 +104,10 @@ function senden(art, text, nur) {
     if (id.indexOf('g_') !== 0) return;
     const g = JSON.parse(alle[id]);
     if (g.a.indexOf(art) < 0 || (nur && g.e !== nur)) return;
+    // Wer ein halbes Jahr nicht mehr da war, bekommt keine Neuigkeiten mehr
+    if (art === 'n' && g.z && Date.now() - g.z > 180 * 864e5) return;
     ids.push(id);
-    anfragen.push({ url: g.e, method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true, payload: signiert(verschluesseln(utf(JSON.stringify({ text: text })), un64(g.p), un64(g.u))),
+    anfragen.push({ url: g.e, method: 'post', contentType: 'application/octet-stream', muteHttpExceptions: true, payload: signiert(verschluesseln(utf(JSON.stringify({ text: text, a: art })), un64(g.p), un64(g.u))),
       headers: { Authorization: ausweis(g.e.match(/^https:\/\/[^\/]+/)[0]), TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm' } });
   });
   if (!anfragen.length) return [];

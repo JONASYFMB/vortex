@@ -17,6 +17,16 @@ service cloud.firestore {
           ? get(/databases/$(database)/documents/zugang/$(request.auth.uid)).data.r : 0);
     }
     function txt(v, n) { return v is string && v.size() > 0 && v.size() <= n; }
+    // Mitgliederbereich: Wer seine E-Mail bestätigt hat, darf seine eigenen Daten sehen. "mails" verbindet die E-Mail mit dem Eintrag.
+    function ich() { return request.auth != null && request.auth.token.email_verified == true; }
+    function meineMail() { return request.auth.token.email.lower(); }
+    function meineId() { return get(/databases/$(database)/documents/mails/$(meineMail())).data.id; }
+    function istMitglied() {
+      return owner() || (ich() && exists(/databases/$(database)/documents/mails/$(meineMail()))
+        && exists(/databases/$(database)/documents/people/$(meineId()))
+        && get(/databases/$(database)/documents/people/$(meineId())).data.status == 'mitglied');
+    }
+    function bleibt(id) { return existsAfter(/databases/$(database)/documents/people/$(id)); }
     function neueNummer() { return getAfter(/databases/$(database)/documents/settings/nr).data.n; }
 
     function datum(v) { return v is string && v.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'); }
@@ -30,8 +40,16 @@ service cloud.firestore {
     // Fans dürfen Anfragen nur anlegen. Ab 2 Sternen darf man neue Anfragen ab 14 lesen und annehmen, mehr nicht.
     // Anfragen von Kindern unter 14 sieht nur der Gründer.
     match /people/{id} {
+      allow get: if ich() && resource.data.get('mail', '').lower() == meineMail();
       allow read: if owner() || (stufe() >= 2 && resource.data.status == 'neu' && resource.data.alter in ['u18', 'ab18']);
-      allow delete: if owner();
+      // Mitglieder dürfen selbst austreten. Wer Sterne hat, stellt eine Löschanfrage, damit auch die Rechte verschwinden.
+      allow delete: if owner() || (ich() && resource.data.get('mail', '').lower() == meineMail()
+        && resource.data.status == 'mitglied' && resource.data.get('stufe', 1) == 1);
+      // Eigene Daten ändern: nur Name und Rapid-Angabe, nie Nummer, Sterne oder E-Mail
+      allow update: if ich() && resource.data.get('mail', '').lower() == meineMail() && resource.data.status == 'mitglied'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'rapid'])
+        && txt(request.resource.data.name, 40) && request.resource.data.rapid in ['ja', 'nein', 'ka']
+        && getAfter(/databases/$(database)/documents/status/$(id)).data.name == request.resource.data.name;
       allow update: if owner() || (stufe() >= 2
         && resource.data.status == 'neu'
         && resource.data.alter in ['u18', 'ab18']
@@ -44,7 +62,8 @@ service cloud.firestore {
         && request.resource.data.nr == neueNummer()
         && request.resource.data.nr == get(/databases/$(database)/documents/settings/nr).data.n + 1);
       allow create: if owner() || (zufallsId(id)
-        && request.resource.data.keys().hasOnly(['name','mail','rapid','alter','ds','status','sent','en','em'])
+        && request.resource.data.keys().hasOnly(['name','mail','rapid','alter','ds','status','sent','en','em','von'])
+        && request.resource.data.get('von', 1) is int && request.resource.data.get('von', 1) > 0 && request.resource.data.get('von', 1) < 100000
         && txt(request.resource.data.name, 60) && mail(request.resource.data.mail)
         && request.resource.data.rapid in ['ja','nein','ka']
         && elternOk(request.resource.data)
@@ -55,8 +74,9 @@ service cloud.firestore {
     // Jede E-Mail gilt nur einmal: Hier steht, welche Anfrage zu einer E-Mail gehört. Sie entsteht nur zusammen mit der Anfrage.
     // Nachsehen, ob eine fremde E-Mail dabei ist, darf nur der Gründer. "info" ist leer und zeigt der Webseite nur, dass diese Regel gilt.
     match /mails/{m} {
-      allow get: if owner() || m == 'info';
-      allow list, delete: if owner();
+      allow get: if owner() || m == 'info' || (ich() && m == meineMail());
+      allow list: if owner();
+      allow delete: if owner() || (ich() && m == meineMail() && !bleibt(resource.data.id));
       allow update: if owner() || request.resource.data == resource.data;
       allow create: if owner() || (request.resource.data.keys().hasOnly(['id'])
         && request.resource.data.id is string && zufallsId(request.resource.data.id)
@@ -88,7 +108,12 @@ service cloud.firestore {
     // Antwort auf eine Anfrage. Lesbar nur mit dem zufälligen Schlüssel, nicht als Liste.
     match /status/{id} {
       allow get: if true;
-      allow list, update, delete: if owner();
+      allow list, delete: if owner();
+      // Eigener Name auf der Karte, nur zusammen mit der Änderung in "people". Beim Austritt bleibt nur ein leerer Vermerk.
+      allow update: if owner() || (ich() && meineId() == id && (
+        (bleibt(id) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])
+          && request.resource.data.name == getAfter(/databases/$(database)/documents/people/$(id)).data.name)
+        || (!bleibt(id) && request.resource.data == {'s': 'weg'})));
       allow create: if owner() || (stufe() >= 2
         && request.resource.data.keys().hasOnly(['s','since','nr','name','r'])
         && request.resource.data.s == 'ja'
@@ -133,6 +158,27 @@ service cloud.firestore {
       allow update: if owner() || (stufe() >= 3 && ware(request.resource.data)
         && request.resource.data.get('pay', '') in ['', resource.data.get('pay', '')]);
       allow delete: if owner() || stufe() >= 3;
+    }
+    // QR-Code auf der Karte: Der zufällige Schlüssel führt nur zur Mitgliedsnummer. Eine Liste bekommt niemand außer dem Gründer.
+    match /pruef/{q} {
+      allow get: if q.matches('^[0-9a-f]{32}$');
+      allow list, create, update: if owner();
+      allow delete: if owner() || (ich() && !bleibt(meineId())
+        && get(/databases/$(database)/documents/people/$(meineId())).data.get('q', '') == q);
+    }
+    // Neuigkeiten, Termine und Abstimmungen: lesen nur Mitglieder mit bestätigter E-Mail, schreiben nur der Gründer
+    match /neues/{id} { allow read: if istMitglied(); allow write: if owner(); }
+    match /termine/{id} { allow read: if istMitglied(); allow write: if owner(); }
+    match /umfragen/{id} { allow read: if istMitglied(); allow write: if owner(); }
+    // Eine Stimme pro Konto und Abstimmung, änderbar bis zum Ende. Gespeichert wird nur das Konto, kein Name.
+    match /stimmen/{id} {
+      allow read: if istMitglied();
+      allow delete: if owner() || (ich() && resource.data.u == request.auth.uid);
+      allow create, update: if istMitglied() && request.resource.data.keys().hasOnly(['f', 'u', 'a'])
+        && request.resource.data.u == request.auth.uid && request.resource.data.f is string
+        && id == request.resource.data.f + '_' + request.auth.uid && request.resource.data.a is int && request.resource.data.a >= 0
+        && request.time.toMillis() < get(/databases/$(database)/documents/umfragen/$(request.resource.data.f)).data.ende
+        && request.resource.data.a < get(/databases/$(database)/documents/umfragen/$(request.resource.data.f)).data.a.size();
     }
     // 3D-Datei zum Download. "vorlage" lädt der Gründer hoch. Nach der Zahlung kommt eine Kopie unter den geheimen Schlüssel der Bestellung.
     match /downloads/{id} {

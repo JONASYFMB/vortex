@@ -1,38 +1,59 @@
-VORTEX WEBSITE: AKTUALISIERUNG
+VORTEX WEBSEITE: ANLEITUNG (Stand 1. Jänner 2027)
+==================================================
 
-1. ANGABEN EINTRAGEN
-   Datei angaben.js öffnen und alles in [ ] ersetzen. Verantwortlich muss ein Erwachsener sein.
-   Impressum und Datenschutzerklärung übernehmen die Angaben von allein.
-
-2. DATEIEN AUF GITHUB
-   Alle Dateien dieses Pakets in das Repository "vortex" hochladen und vorhandene ersetzen.
-
-3. REGELN IN FIREBASE (gleich danach)
+WAS DU NACH DIESEM UPDATE EINMAL MACHEN MUSST
+1. REGELN IN FIREBASE
    Ersteller > Einstellungen > "1. Regeln kopieren" > "2. Firebase öffnen".
-   Alten Text löschen, neuen einfügen, veröffentlichen.
-   WICHTIG: Bis die neuen Regeln veröffentlicht sind, funktioniert das Mitgliederformular nicht.
+   Alten Text löschen, neuen einfügen, "Veröffentlichen".
+   Ohne diesen Schritt bleibt der Mitgliederbereich zu. Anfragen und Shop gehen trotzdem weiter.
+2. ERSTELLER EINMAL ÖFFNEN und etwa 10 Sekunden offen lassen.
+   Dabei bekommt jedes Mitglied seinen QR-Code. Bestehende Daten werden nicht gelöscht, es kommen nur Felder dazu.
+3. GOOGLE-SKRIPT AKTUALISIEREN (nur für Nachrichten aufs Handy bei Neuigkeiten)
+   Ersteller > Benachrichtigungen > Code kopieren. Auf script.google.com dein Skript öffnen, alten Code ersetzen, speichern.
+   Dann: Bereitstellen > Bereitstellungen verwalten > Stift > Version "Neue Version" > Bereitstellen.
+   Nicht "Neue Bereitstellung" nehmen, sonst ändert sich die Adresse.
+4. TESTEN: Mitgliederbereich öffnen, "Zum ersten Mal hier", Konto anlegen, E-Mail bestätigen.
 
-4. TESTEN
-   - Testanfrage stellen und im Ersteller annehmen.
-   - Kinder unter 14: Ein Elternteil muss per E-Mail zustimmen, dann trägst du sie mit
-     "Altes Mitglied eintragen" selbst ein.
-   - "Meine Daten löschen" antippen: Die Löschanfrage muss im Ersteller erscheinen.
-   - ersteller.html abgemeldet öffnen: Es dürfen keine Daten zu sehen sein.
+SICHERUNG
+- Alte Webseite: auf GitHub im Zweig "sicherung-2027-01-01".
+- Daten: Ersteller > Einstellungen > "Sicherung herunterladen". Die Datei enthält persönliche Daten, also sicher aufheben.
 
-5. SHOP
-   - Er lässt sich erst öffnen, wenn in angaben.js alle
-     Pflichtangaben stehen. Trag nur ein, was wirklich stimmt.
-   - Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da".
-     Beleg und Verkaufs-Zähler laufen dann von selbst.
-   - Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken.
-   - Unter "Zähler" siehst du, wie viele verkauft sind. Heb Rechnungen 7 Jahre auf.
+WAS WO LIEGT
+- index.html, club.js              Startseite und Anfrage
+- mitglied.html, mitglied.js       Mitgliederbereich
+- pruefen.html, pruefen.js         Seite hinter dem QR-Code
+- spielplan.html, spielplan.js     Spielplan. Die Daten stehen in spielplan.json und rapid-spielplan.ics
+- merch.html, shop.js              Shop. Die Produkte stehen bei "const D" in shop.js und noch einmal in ersteller.js
+- ersteller.html, ersteller.js     Ersteller. Der Reiter "Club" ist in club-admin.js
+- stil.css, seiten.css, seite.js   Gemeinsames Aussehen und Menü
+- angaben.js                       Rechtliche Angaben (alles in [ ] muss noch ein Erwachsener ausfüllen)
+- firestore.rules                  Wer darf was sehen und ändern
+Nach Änderungen an Menü, Fuß oder ersteller.html: python3 werkzeug/seiten.py
 
-MANAGER- UND CHEF-SEITE
-manager.html (3 Sterne) und chef.html (2 Sterne) sind eigene Seiten. Man trägt Name und Passwort 4444 ein,
-danach muss der Gründer im Ersteller unter "Mitglieder" zustimmen. Vorher die Prüfzahl vergleichen!
-Das Passwort steht in ersteller.js (CODE) und in firestore.rules. Es schützt nicht, das tut nur die Zustimmung.
-Nach Änderungen an ersteller.html einmal "python3 manager-bauen.py" ausführen.
+SPIELPLAN
+GitHub holt die Termine zweimal täglich und an Spieltagen abends (.github/workflows/spielplan.yml).
+Kostenlos, ohne Schlüssel. Quellen: ESPN und TheSportsDB. Beide sind nicht offiziell und können sich ändern.
+Fällt eine aus, bleibt der letzte Stand stehen. Passiert 60 Tage lang nichts im Repository, pausiert GitHub den Ablauf.
+Dann auf GitHub unter "Actions" > "Spielplan" wieder einschalten.
 
-3D-DATEI ZUM DOWNLOAD (0,50 Euro)
-Die ZIP einmal im Ersteller unter "Merch" hochladen (höchstens 0,7 MB). Nie ins GitHub legen, dort ist alles öffentlich.
-Nach "Geld ist da" geht der geheime Download-Link des Käufers von selbst auf.
+APPLE WALLET UND GOOGLE WALLET
+Nicht eingebaut, weil es mit dieser Webseite allein nicht geht:
+- Apple Wallet: braucht ein bezahltes Apple-Entwicklerkonto (99 Dollar im Jahr, ab 18) und ein geheimes Zertifikat,
+  das auf einem Server liegen muss. Auf GitHub Pages wäre es öffentlich.
+- Google Wallet: braucht ein freigeschaltetes Aussteller-Konto und einen geheimen Schlüssel auf einem Server.
+Stattdessen: Ausweis als Bild oder PDF speichern, oder den Mitgliederbereich auf den Startbildschirm legen.
+
+SICHERHEIT
+- Der apiKey in config.js ist kein Geheimnis. Er sagt nur, welches Firebase-Projekt gemeint ist. Geschützt wird durch firestore.rules.
+- Das Passwort 4444 für Manager und Chefs steht im öffentlichen Code. Es schützt nicht, das tut nur die Zustimmung des Gründers.
+  Vorher immer die Prüfzahl vergleichen!
+- Verkaufsdateien (3D-Datei) und Dateien mit dem Rapid-Logo nie ins GitHub legen, dort ist alles öffentlich.
+
+SHOP
+- Er lässt sich erst öffnen, wenn in angaben.js alle Pflichtangaben stehen. Trag nur ein, was wirklich stimmt.
+- Nach jeder Bestellung: "Bestätigung schicken". Ist bezahlt: "Geld ist da". Beleg und Zähler laufen dann von selbst.
+- Bei einem Widerruf sofort "Eingang bestätigen" und die E-Mail abschicken. Rechnungen 7 Jahre aufheben.
+- 3D-Datei zum Download: einmal im Ersteller unter "Merch" hochladen (höchstens 0,7 MB).
+
+KINDER UNTER 14
+Ein Elternteil muss per E-Mail zustimmen. Dann trägst du das Kind mit "Altes Mitglied eintragen" selbst ein.

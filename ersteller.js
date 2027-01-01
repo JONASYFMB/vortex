@@ -19,7 +19,7 @@ vx.show();
 {
 // Preise und Größen hier ändern
 const D=[
-{id:'schal',n:'Premium-Fanschal „Wien Vortex“',t:'Bedruckter Schal im Seidenschal-Stil mit „WIEN VORTEX“, Totenkopf in der Mitte und weißen Fransen, 115 × 14 cm. Glatter Polyester-Stoff, keine echte Seide. Das Bild zeigt den Entwurf.',p:10,img:'schal-wien.jpg'},
+{id:'schal',n:'Premium-Fanschal „Einebeissen“',t:'Bedruckter Schal im Seidenschal-Stil mit „EINEBEISSEN“, Totenkopf in der Mitte und weißen Fransen, 115 × 14 cm. Glatter Polyester-Stoff, keine echte Seide. Das Bild zeigt den Entwurf.',p:10,img:'schal-einebeissen.jpg'},
 {id:'sturmhaube',n:'Sturmhaube „Einebeissen“',t:'Grün, vorne zweimal mit Totenkopf und „EINEBEISSEN“ bedruckt. Dehnbar, eine Größe für alle. Das Bild zeigt den Entwurf.',p:8,img:'sturmhaube.jpg'},
 {id:'fahne',n:'Fahne „Einebeissen“ mit Stange, 110 × 70 cm',t:'Schwenkfahne mit Totenkopf und „EINEBEISSEN“. Die Stange ist dabei: 1 m lang, 2 cm dick, aus weißem Kunststoff. Das Bild zeigt den Entwurf.',p:11,img:'fahne-stange.jpg'},
 {id:'sticker',n:'Sticker „Einebeissen“',t:'Papiersticker mit Totenkopf und „EINEBEISSEN“. 5 × 5 cm für 0,50 € oder 10 × 10 cm für 1 €. Preis pro Stück.',p:.5,s:['5 × 5 cm','10 × 10 cm'],sp:{'10 × 10 cm':1},img:'sticker-10x10.jpg'},
@@ -93,7 +93,7 @@ const offen=new Set();
 const klink=id=>new URL('karte.html#'+id,location.href.split(/[?#]/)[0]).href;
 const teilen=async(id,name)=>{const url=klink(id);if(navigator.share)try{await navigator.share({title:'VORTEX Karte',text:'Hier ist deine VORTEX Karte, '+name+':',url});return}catch(e){if(e.name==='AbortError')return}
  try{await navigator.clipboard.writeText(url);say('Karten-Link von '+name+' ist kopiert.')}catch{say('Der Karten-Link: '+url)}};
-const karte=p=>({s:'ja',since:p.since,nr:p.nr,name:p.name,r:sterne(p)});
+const karte=p=>({s:'ja',since:p.since,nr:p.nr,name:p.name,r:sterne(p),...(p.q?{q:p.q}:{})});
 const klein=m=>(m||'').trim().toLowerCase(),hoechste=()=>people.reduce((m,x)=>Math.max(m,x.nr||0),0);
 // Nächste Mitgliedsnummer aus dem gemeinsamen Zähler, damit nie zwei Leute dieselbe bekommen
 const nummer=async t=>{const c=db.doc('settings/nr'),s=await t.get(c);if(!chef&&!s.exists)throw{vx:'Der Gründer muss den Ersteller zuerst einmal selbst öffnen.'};const n=Math.max(s.exists?+s.data().n||0:0,chef?hoechste():0)+1;return[n,()=>t.set(c,{n})]};
@@ -107,7 +107,7 @@ const wahl=p=>{const l=el('label','','Rang (nur du kannst ihn ändern)'),s=el('s
 // Alles zu einer Person löschen. Auf "status" bleibt nur ein leerer Vermerk ohne Namen.
 const loeschen=(p,t)=>run(()=>{const b=db.batch();if(p.status==='mitglied')rechte(b,p,null);b.delete(db.doc('people/'+p.id));b.set(db.doc('status/'+p.id),{s:t||'weg'});if(loe.some(x=>x.id===p.id))b.delete(db.doc('loesch/'+p.id));return b.commit()},(t==='nein'?'Anfrage von '+p.name+' abgelehnt und gelöscht.':p.name+' wurde gelöscht.')+(p.status==='mitglied'&&sterne(p)>1?' Lösche auch das Login in Firebase unter Authentication.':''));
 // Neuer geheimer Karten-Link, der alte gilt sofort nicht mehr
-const erneuern=p=>run(()=>{const b=db.batch(),neu=crypto.randomUUID(),{id,...d}=p;b.set(db.doc('people/'+neu),d);b.delete(db.doc('people/'+id));b.set(db.doc('status/'+neu),karte(p));b.set(db.doc('status/'+id),{s:'alt'});if(loe.some(x=>x.id===id)){b.delete(db.doc('loesch/'+id));b.set(db.doc('loesch/'+neu),{sent:iso(new Date())})}offen.add(neu);return b.commit()},'Der alte Karten-Link von '+p.name+' ist gesperrt. Teile jetzt den neuen.');
+const erneuern=p=>run(()=>{const b=db.batch(),neu=crypto.randomUUID(),{id,...d}=p;if(d.q)d.q=marke();b.set(db.doc('people/'+neu),d);b.delete(db.doc('people/'+id));b.set(db.doc('status/'+neu),karte(d));b.set(db.doc('status/'+id),{s:'alt'});if(loe.some(x=>x.id===id)){b.delete(db.doc('loesch/'+id));b.set(db.doc('loesch/'+neu),{sent:iso(new Date())})}offen.add(neu);return b.commit()},'Der alte Karten-Link von '+p.name+' ist gesperrt. Teile jetzt den neuen.');
 // Auskunft nach Art. 15 DSGVO: alle gespeicherten Daten als Datei
 const auskunft=p=>{const{id,...d}=p,a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify({gespeichert_bei:'Google Firebase, Projekt '+(window.VORTEX?.firebase?.projectId||''),mitglied:d,karte:karte(p),karten_link:klink(id)},null,2)],{type:'application/json'}));a.href=u;a.download='VORTEX_Auskunft_'+num(p.nr)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
 const elternMail=p=>{const q=encodeURIComponent;location.href='mailto:'+q(p.em)+'?subject='+q('VORTEX Fanclub: Zustimmung für '+p.name)+'&body='+q('Hallo '+p.en+',\n\n'+p.name+' möchte Mitglied im Fanclub VORTEX werden. VORTEX ist ein unabhängiger Fanclub und nicht vom SK Rapid anerkannt. Weil '+p.name+' unter 14 ist, brauchen wir dafür Ihre Zustimmung.\n\nWir speichern: Name, E-Mail, Altersgruppe, die Angabe zur Rapid-Mitgliedschaft sowie Ihren Namen und Ihre E-Mail.\nMehr dazu: '+new URL('datenschutz.html',location.href.split(/[?#]/)[0]).href+'\n\nWenn Sie einverstanden sind, antworten Sie bitte auf diese E-Mail mit:\n„Ich bin erziehungsberechtigt und stimme der Mitgliedschaft und der Datenverarbeitung zu.“\n\nSie können die Zustimmung jederzeit widerrufen. Antworten Sie nicht, löschen wir die Anfrage.\n\nMit grün-weißen Grüßen\nVORTEX')};
@@ -116,16 +116,23 @@ const fill=(i,a,e)=>$(i).replaceChildren(...(a.length?a:[el('p','e',e)]));
 // Jede E-Mail nur einmal: "mails" merkt sich, zu wem eine E-Mail gehört. Der Ersteller hält die Liste passend zu den Mitgliedern.
 const gleicheMail=(m,id)=>klein(m)?people.find(x=>x.id!==id&&x.status!=='boss'&&klein(x.mail)===klein(m)):null;
 const vergeben=x=>'Diese E-Mail hat schon '+x.name+'. Jede E-Mail geht nur einmal.';
-let mails=null,mw=0;
+let mails=null,mw=0,pruef=null,pw=0;
+// QR-Code: Jedes Mitglied bekommt einen zufälligen Schlüssel. Unter "pruef" steht dazu nur die Nummer. So verrät der Code nichts über die Person.
+const marke=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const marken=()=>{clearTimeout(pw);if(!chef||!pruef||!fresh)return;pw=setTimeout(async()=>{try{const gilt=new Set();
+ for(const p of people)if(p.status==='mitglied'&&p.nr){const b=db.batch();let n=0;const q=/^[0-9a-f]{32}$/.test(p.q||'')?p.q:marke(),ein=people.filter(x=>x.status==='mitglied'&&x.von===p.nr&&x.id!==p.id).length;gilt.add(q);
+  if(q!==p.q){b.update(db.doc('people/'+p.id),{q});b.set(db.doc('status/'+p.id),karte({...p,q}));n++}if((p.ein||0)!==ein){b.update(db.doc('people/'+p.id),{ein});n++}if(pruef.get(q)!==p.nr){b.set(db.doc('pruef/'+q),{nr:p.nr});n++}if(n)await b.commit()}
+ // Alte Schlüssel sperren. Vorher nachsehen, ob sie nicht gerade erst vergeben wurden.
+ for(const q of pruef.keys())if(!gilt.has(q)&&(await db.collection('people').where('q','==',q).get()).empty)await db.doc('pruef/'+q).delete()}catch{}},1500)};
 const abgleich=()=>{clearTimeout(mw);if(!chef||!mails||!fresh)return;mw=setTimeout(async()=>{try{const soll=new Map;
  for(const p of[...people].sort((a,b)=>(a.status==='neu')-(b.status==='neu')||(a.sent<b.sent?-1:1))){const m=klein(p.mail);if(p.status!=='boss'&&/^[^\s@\/]+@[^\s@\/]+$/.test(m)&&!soll.has(m))soll.set(m,p.id)}
  for(const[m,id]of soll)if(!mails.has(m))await db.doc('mails/'+m).set({id});
  // Vor dem Löschen nachsehen, ob es die Anfrage wirklich nicht mehr gibt, sie könnte gerade erst angekommen sein
  for(const[m,id]of mails)if(soll.get(m)!==id)await db.runTransaction(async t=>{const c=db.doc('mails/'+m),d=await t.get(db.doc('people/'+id));if(d.exists&&klein(d.data().mail)===m)return;if(soll.has(m))t.set(c,{id:soll.get(m)});else t.delete(c)})}catch{}},800)};
-const draw=()=>{abgleich();
+const draw=()=>{abgleich();marken();
  const rq=people.filter(p=>p.status==='neu').sort((a,b)=>a.sent<b.sent?1:-1),me=people.filter(p=>p.status==='mitglied').sort((a,b)=>a.nr-b.nr),q=$('q').value.trim().toLowerCase();
  $('stat').replaceChildren(...[el('span','',rq.length+(rq.length===1?' neue Anfrage':' neue Anfragen')),el('span','',(me.length+1)+(me.length?' Mitglieder':' Mitglied'))].slice(0,chef?2:1));
- fill('req',rq.map(p=>card([el('h3','',p.name),el('p','',addr({...p,name:''})),el('p','',(p.mail?p.mail+'\n':'')+(gleicheMail(p.mail,p.id)?'Achtung, doppelt: Diese E-Mail hat schon '+gleicheMail(p.mail,p.id).name+'\n':'')+'Mitglied beim SK Rapid: '+RAPID(p.rapid)+'\nAlter: '+(ALTER[p.alter]||'nicht angegeben')+'\nEingetragen am '+de(p.sent)+(p.sent<iso(new Date(Date.now()-90*864e5))?' (älter als 3 Monate, bitte annehmen oder ablehnen)':'')+(p.alter==='u14'?'\nElternteil: '+p.en+', '+p.em+'\n'+(p.eok?'Eltern haben zugestimmt am '+de(p.eok):'Zustimmung der Eltern fehlt noch'):''))],[...(p.alter==='u14'&&!p.eok?[btn('E-Mail an die Eltern',()=>elternMail(p),'go'),sure('Eltern haben zugestimmt',()=>run(()=>db.doc('people/'+p.id).update({eok:iso(new Date())}),'Zustimmung vermerkt. Heb die Antwort der Eltern auf.'),'Antwort ist wirklich da?')]:[btn('Annehmen',()=>annehmen(p),'go')]),...(chef?[sure('Ablehnen',()=>loeschen(p,'nein'),'Wirklich ablehnen?')]:[])])),'Keine neuen Anfragen.');
+ fill('req',rq.map(p=>card([el('h3','',p.name),el('p','',addr({...p,name:''})),el('p','',(p.mail?p.mail+'\n':'')+(gleicheMail(p.mail,p.id)?'Achtung, doppelt: Diese E-Mail hat schon '+gleicheMail(p.mail,p.id).name+'\n':'')+'Mitglied beim SK Rapid: '+RAPID(p.rapid)+'\nAlter: '+(ALTER[p.alter]||'nicht angegeben')+(p.von?'\nEingeladen von Nr. '+num(p.von)+(people.find(x=>x.nr===p.von)?' ('+people.find(x=>x.nr===p.von).name+')':''):'')+'\nEingetragen am '+de(p.sent)+(p.sent<iso(new Date(Date.now()-90*864e5))?' (älter als 3 Monate, bitte annehmen oder ablehnen)':'')+(p.alter==='u14'?'\nElternteil: '+p.en+', '+p.em+'\n'+(p.eok?'Eltern haben zugestimmt am '+de(p.eok):'Zustimmung der Eltern fehlt noch'):''))],[...(p.alter==='u14'&&!p.eok?[btn('E-Mail an die Eltern',()=>elternMail(p),'go'),sure('Eltern haben zugestimmt',()=>run(()=>db.doc('people/'+p.id).update({eok:iso(new Date())}),'Zustimmung vermerkt. Heb die Antwort der Eltern auf.'),'Antwort ist wirklich da?')]:[btn('Annehmen',()=>annehmen(p),'go')]),...(chef?[sure('Ablehnen',()=>loeschen(p,'nein'),'Wirklich ablehnen?')]:[])])),'Keine neuen Anfragen.');
  const lo=loe.map(x=>({x,p:people.find(p=>p.id===x.id)}));$('lo-b').hidden=!lo.length;if(lo.length)fill('lo',lo.map(({x,p})=>card([el('h3','',p?p.name:'Schon gelöscht'),el('p','',(p?.mail?p.mail+'\n':'')+'Angefragt am '+de(x.sent))],p?[sure('Endgültig löschen',()=>loeschen(p)),sure('Nicht löschen',()=>run(()=>db.doc('loesch/'+x.id).delete(),'Löschanfrage entfernt.'),'War es ein Irrtum?')]:[btn('Erledigt',()=>run(()=>db.doc('loesch/'+x.id).delete()))])),'');
  if(chef&&lo.length)$('stat').append(el('span','',lo.length+(lo.length===1?' Löschanfrage':' Löschanfragen')));
  // Rolle: aus den Sternen oder, bei genau gleichem Namen, aus dem Zugang über die Manager- oder Chef-Seite
@@ -185,7 +192,7 @@ const zugang=async()=>{const Z=window.vxZugang,F='Das hat nicht geklappt. Prüfe
  if(chef){$('wer').textContent='Hallo Boss, du kannst hier alles.';try{localStorage.setItem('vortex-login',vxLogin.mail)}catch{}}
  else{$('wer').textContent='Dein Rang: '+'★'.repeat(st)+' '+RANK[st-1]+', '+KANN[st-1]+(st>=3?'. Verwende die Daten nur für Anfragen und Bestellungen und gib sie nicht weiter.':'. Verwende die Daten aus den Anfragen nur zum Annehmen und gib sie nicht weiter.');const darf=st>=3?['req','ord','gl','merch']:['req','gl'];$('neu').remove();for(const x of document.querySelectorAll('#tabs [data-t],#x-in [data-s]'))if(!darf.includes(x.dataset.t||x.dataset.s))x.style.display='none'}
  // Auf der Manager- und Chef-Seite gibt es diese Bereiche nie, auch nicht für den Gründer
- if(SEITE)for(const k of['mem','st','mail'])for(const x of document.querySelectorAll('#tabs [data-t='+k+'],#x-in [data-s='+k+']'))x.style.display='none';
+ if(SEITE)for(const k of['mem','st','mail','club'])for(const x of document.querySelectorAll('#tabs [data-t='+k+'],#x-in [data-s='+k+']'))x.style.display='none';
  const t=setTimeout(()=>say('Die Daten laden nicht. Lade die Seite neu.'),10000);
  const sub=(c,f)=>(chef?db.collection(c):db.collection(c).where('status','==','neu').where('alter','in',['u18','ab18'])).onSnapshot(s=>{f(s.docs.map(d=>({...d.data(),id:d.id})));if(c==='people'&&!s.metadata?.fromCache&&!fresh){fresh=true;if(chef){for(const p of people)if(p.status==='mitglied'&&(!p.web||!p.stufe))(b=>{b.set(db.doc('status/'+p.id),karte(p));b.update(db.doc('people/'+p.id),{web:true,stufe:sterne(p)});b.commit().catch(()=>{})})(db.batch());
   db.runTransaction(async t=>{const c=db.doc('settings/nr'),s=await t.get(c),n=hoechste();if(!s.exists||s.data().n<n)t.set(c,{n})}).catch(()=>{})}clearTimeout(t);if(chef)$('add').disabled=false;say('')}draw()},()=>{clearTimeout(t);say('Kein Zugriff. Vielleicht hat der Gründer deinen Rang geändert. Lade die Seite neu.')});
@@ -193,6 +200,8 @@ const zugang=async()=>{const Z=window.vxZugang,F='Das hat nicht geklappt. Prüfe
  // Wer Manager oder Chef sein will, steht oben bei den Mitgliedern
  db.collection('zugang').onSnapshot(s=>{const l=s.docs.map(d=>({...d.data(),id:d.id})),neu=wollen=l.filter(z=>z.ok!==true),R=z=>z.r===3?'Manager':'Chef';zugaenge=l.filter(z=>z.ok===true);
   $('zu-b').hidden=!neu.length;$('zu').replaceChildren(...neu.map(z=>card([el('h3','',z.name),el('p','','Möchte '+R(z)+' sein ('+KANN[z.r===3?2:1]+').\nAngefragt am '+de(z.sent)),el('p','','Prüfzahl: '+z.zahl)],[sure('Zustimmen',()=>run(()=>db.doc('zugang/'+z.id).update({ok:true,seit:iso(new Date())}),z.name+' ist jetzt '+R(z)+'.'),'Stimmt die Prüfzahl '+z.zahl+'?'),sure('Ablehnen',()=>run(()=>db.doc('zugang/'+z.id).delete(),'Anfrage von '+z.name+' abgelehnt.'),'Wirklich ablehnen?')])));draw()},()=>{});
+ db.collection('pruef').onSnapshot(s=>{if(s.metadata?.fromCache)return;pruef=new Map(s.docs.map(d=>[d.id,d.data().nr]));marken()},()=>{});
+ if(!SEITE)window.vxClub?.(db,{el,btn,sure,run,say,iso,de,card});
  db.collection('mails').onSnapshot(s=>{if(s.metadata?.fromCache)return;mails=new Map(s.docs.map(d=>[d.id,d.data().id]));abgleich()},()=>{});
  db.collection('loesch').onSnapshot(s=>{loe=s.docs.map(d=>({...d.data(),id:d.id}));draw()},()=>{});
  let regeln='';fetch('firestore.rules',{cache:'no-store'}).then(x=>x.ok?x.text():'').then(t=>{regeln=t;$('rk').disabled=!t}).catch(()=>{});
