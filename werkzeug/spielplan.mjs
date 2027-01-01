@@ -1,19 +1,29 @@
-// Spielplan vom SK Rapid aus der freien Datenbank TheSportsDB (öffentlicher Gratis-Zugang, kein eigener Schlüssel nötig)
+// Spielplan vom SK Rapid für spielplan.json. Läuft zweimal täglich und an Spieltagen abends auf GitHub, ohne Schlüssel oder Passwort.
+// Quelle 1: ESPN (Bundesliga, alle fixen Termine und Ergebnisse). Quelle 2: TheSportsDB (nächstes und letztes Spiel, auch Cup und Europacup).
+// Fällt eine Quelle aus, bleibt der alte Stand erhalten. Es werden nur Termine und Ergebnisse gespeichert, keine Logos und keine Texte.
 import{readFileSync,writeFileSync}from'node:fs';
-const API='https://www.thesportsdb.com/api/v1/json/123/',RAPID='134021',LIGA='4621',warte=ms=>new Promise(r=>setTimeout(r,ms));
-const hole=async p=>{for(let i=0;i<4;i++){try{const r=await fetch(API+p,{signal:AbortSignal.timeout(20000)});if(r.ok)return(await r.json()).events||[]}catch{}await warte(20000*(i+1))}throw Error('Keine Antwort: '+p)};
-const NAME={'Rapid Vienna':'SK Rapid','Austria Vienna':'Austria Wien','SCR Altach':'SCR Altach','Red Bull Salzburg':'Red Bull Salzburg','Wolfsberger AC':'Wolfsberger AC'};
-const text=s=>String(s||'').replace(/[<>\u0000-\u001f]/g,'').slice(0,60),name=s=>NAME[s]||text(s);
-const WETT={'Austrian Bundesliga':'Bundesliga','Austrian Cup':'ÖFB-Cup','UEFA Conference League':'Conference League','UEFA Europa League':'Europa League','UEFA Champions League':'Champions League'};
-const zahl=x=>x===null||x===''||x===undefined?null:+x;
-const jetzt=new Date(),j=jetzt.getUTCFullYear()-(jetzt.getUTCMonth()<6?1:0),saison=j+'-'+(j+1),alle=new Map();
-for(const[p]of[['eventsnext.php?id='+RAPID],['eventslast.php?id='+RAPID]])for(const e of await hole(p))alle.set(e.idEvent,e);
-for(let r=1;r<=32;r++){await warte(2600);const l=await hole('eventsround.php?id='+LIGA+'&r='+r+'&s='+saison);for(const e of l)alle.set(e.idEvent,e)}
-const neu=[...alle.values()].filter(e=>e.idHomeTeam===RAPID||e.idAwayTeam===RAPID).filter(e=>/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(e.strTimestamp||'')).map(e=>({id:String(e.idEvent),z:e.strTimestamp.slice(0,16)+'Z',h:name(e.strHomeTeam),g:name(e.strAwayTeam),w:WETT[e.strLeague]||text(e.strLeague),r:zahl(e.intRound)||null,o:text(e.strVenue),th:zahl(e.intHomeScore),tg:zahl(e.intAwayScore),s:e.strPostponed==='yes'?'verschoben':/^(FT|AET|PEN|Match Finished)$/i.test(e.strStatus||'')?'aus':''}));
-if(!neu.length)throw Error('Keine Spiele gefunden, alter Spielplan bleibt');
-// Spiele aus früheren Läufen behalten, die heute nicht geliefert wurden (zum Beispiel Cup und Europacup)
-let alt=[];try{alt=JSON.parse(readFileSync('spielplan.json','utf8')).spiele}catch{}
-const m=new Map(alt.filter(x=>new Date(x.z)>new Date(j+'-06-30')).map(x=>[x.id,x]));for(const x of neu)m.set(x.id,x);
-const spiele=[...m.values()].sort((a,b)=>a.z<b.z?-1:1);
-const gleich=JSON.stringify(alt)===JSON.stringify(spiele);let stand=jetzt.toISOString().slice(0,10);if(gleich)try{const s=JSON.parse(readFileSync('spielplan.json','utf8')).stand;if(Date.now()-new Date(s)<6048e5)stand=s}catch{}
-writeFileSync('spielplan.json',JSON.stringify({stand,quelle:'TheSportsDB',spiele},null,1)+'\n');console.log(spiele.length+' Spiele, Saison '+saison);
+const warte=ms=>new Promise(r=>setTimeout(r,ms));
+const json=async u=>{for(let i=0;i<3;i++){try{const r=await fetch(u,{signal:AbortSignal.timeout(20000),headers:{accept:'application/json'}});if(r.ok)return await r.json();console.log(r.status,u)}catch(e){console.log(e.message,u)}await warte(8000*(i+1))}return null};
+const text=s=>String(s??'').replace(/[<>\u0000-\u001f]/g,'').trim().slice(0,60);
+const NAMEN=[[/^rapid (vienna|wien)$|^sk rapid( wien)?$/i,'SK Rapid'],[/austria (vienna|wien)/i,'Austria Wien'],[/lustenau/i,'Austria Lustenau'],[/salzburg/i,'Red Bull Salzburg'],[/sturm graz/i,'Sturm Graz'],[/tirol/i,'WSG Tirol'],[/hartberg/i,'TSV Hartberg'],[/wolfsberg/i,'Wolfsberger AC'],[/altach/i,'SCR Altach'],[/lask|linzer ask/i,'LASK'],[/grazer ak|^gak/i,'Grazer AK'],[/ried/i,'SV Ried'],[/blau.?wei(ß|ss) linz/i,'Blau-Weiß Linz']];
+const name=s=>NAMEN.find(([r])=>r.test(s))?.[1]||text(s);
+const WETT=[[/austrian bundesliga/i,'Bundesliga'],[/austrian cup/i,'ÖFB-Cup'],[/conference/i,'Conference League'],[/europa league/i,'Europa League'],[/champions league/i,'Champions League']];
+const wett=s=>WETT.find(([r])=>r.test(s))?.[1]||text(s);
+const zahl=x=>x===null||x===undefined||x===''||Number.isNaN(+x)?null:+x,min=d=>new Date(d).toISOString().slice(0,16)+'Z';
+const neu=[];
+for(const q of['?fixture=true','']){const d=await json('https://site.api.espn.com/apis/site/v2/sports/soccer/aut.1/teams/519/schedule'+q);
+ for(const e of d?.events||[]){const c=e.competitions?.[0],H=c?.competitors?.find(x=>x.homeAway==='home'),G=c?.competitors?.find(x=>x.homeAway==='away'),s=c?.status?.type||{};if(!H||!G||!e.date)continue;
+  const tor=x=>zahl(x.score?.value??x.score?.displayValue??x.score);
+  neu.push({z:min(e.date),h:name(H.team.displayName),g:name(G.team.displayName),w:'Bundesliga',o:[text(c.venue?.fullName),text(c.venue?.address?.city)].filter(Boolean).join(', '),th:s.completed?tor(H):null,tg:s.completed?tor(G):null,s:s.completed?'aus':/postpon|cancel/i.test(s.name||'')?'verschoben':e.timeValid===false?'offen':''})}}
+const liga=neu.length;
+for(const p of['eventsnext','eventslast']){const d=await json('https://www.thesportsdb.com/api/v1/json/123/'+p+'.php?id=134021');
+ for(const e of d?.events||d?.results||[]){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(e.strTimestamp||''))continue;const x={z:e.strTimestamp.slice(0,16)+'Z',h:name(e.strHomeTeam),g:name(e.strAwayTeam),w:wett(e.strLeague),o:text(e.strVenue),th:zahl(e.intHomeScore),tg:zahl(e.intAwayScore),s:e.strPostponed==='yes'?'verschoben':zahl(e.intHomeScore)!==null?'aus':''};
+  if(![x.h,x.g].includes('SK Rapid')||(liga&&x.w==='Bundesliga'))continue;neu.push(x)}}
+if(!neu.length){console.log('Keine Quelle erreichbar, alter Spielplan bleibt.');process.exit(0)}
+const jetzt=new Date(),j=jetzt.getUTCFullYear()-(jetzt.getUTCMonth()<6?1:0),start=new Date(j+'-07-01');
+let alt={stand:'',spiele:[]};try{alt=JSON.parse(readFileSync('spielplan.json','utf8'))}catch{}
+// Gleiches Spiel = gleicher Bewerb, gleiche Mannschaften, höchstens 20 Tage auseinander (verlegte Termine ersetzen den alten)
+const m=[];for(const x of[...neu,...alt.spiele]){if(new Date(x.z)<start)continue;if(!m.some(y=>y.w===x.w&&y.h===x.h&&y.g===x.g&&Math.abs(new Date(y.z)-new Date(x.z))<20*864e5))m.push(x)}
+m.sort((a,b)=>a.z<b.z?-1:1);const gleich=JSON.stringify(alt.spiele)===JSON.stringify(m);
+const stand=gleich&&Date.now()-new Date(alt.stand)<5*864e5?alt.stand:jetzt.toISOString().slice(0,10);
+writeFileSync('spielplan.json',JSON.stringify({stand,spiele:m},null,1)+'\n');console.log(m.length+' Spiele, davon '+m.filter(x=>x.s!=='aus').length+' noch offen');
