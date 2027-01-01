@@ -21,17 +21,19 @@ const bild=async({name,nr,since,boss,r:stern,q})=>{const{im,lo}=await laden(),v=
  if(boss){x.lineWidth=22;x.strokeRect(11,11,W-22,H-22);
   // Krone
   x.fillStyle=gold;x.beginPath();[[5,29.5],[4.2,22.5],[8,25.6],[11,20.8],[14,25.6],[17.8,22.5],[17,29.5]].forEach(([a,b],i)=>i?x.lineTo(a*k,b*k):x.moveTo(a*k,b*k));x.closePath();x.fill()}
- x.fillStyle='#fff';x.font='160px Knewave';x.fillText('VORTEX',5*k,11*k);x.fillStyle=boss?gold:'#a6e83a';x.font='76px Knewave';x.fillText('Einebeissen!',5*k,17*k);
- if(!boss){x.fillStyle='#d5ebe0';x.font='600 34px Outfit';try{x.letterSpacing='5px'}catch{}x.fillText('MITGLIEDSAUSWEIS',5*k,21.6*k);try{x.letterSpacing='0px'}catch{}}
+ // Mit QR-Code rückt oben alles zusammen und unten alles tiefer, damit er zwischen „Mitgliedsausweis“ und dem Namen Platz hat
+ const mitQR=!!q&&!boss,[yV,yE,yM,yN,yR,yD]=mitQR?[9.6,14.6,18.2,39.6,45.2,49.4]:[11,17,21.6,36,42,46.4];
+ x.fillStyle='#fff';x.font='160px Knewave';x.fillText('VORTEX',5*k,yV*k);x.fillStyle=boss?gold:'#a6e83a';x.font='76px Knewave';x.fillText('Einebeissen!',5*k,yE*k);
+ if(!boss){x.fillStyle='#d5ebe0';x.font='600 34px Outfit';try{x.letterSpacing='5px'}catch{}x.fillText('MITGLIEDSAUSWEIS',5*k,yM*k);try{x.letterSpacing='0px'}catch{}}
  // Lange Namen erst umbrechen, dann verkleinern
  const max=(boss?35:33)*k,teile=name.trim().split(/\s+/);let z=[],g=88;
- for(;g>=30;g-=4){x.font=g+'px Knewave';z=[];for(const w of teile){const l=z.length&&z[z.length-1]+' '+w;if(l&&x.measureText(l).width<=max)z[z.length-1]=l;else z.push(w)}if(z.length<=2&&z.every(l=>x.measureText(l).width<=max))break}
- x.fillStyle='#fff';z.slice(0,3).forEach((l,i)=>x.fillText(l,5*k,36*k-(Math.min(z.length,3)-1-i)*g*1.1,max));
+ for(;g>=30;g-=4){x.font=g+'px Knewave';z=[];for(const w of teile){const l=z.length&&z[z.length-1]+' '+w;if(l&&x.measureText(l).width<=max)z[z.length-1]=l;else z.push(w)}if(z.length<=(mitQR&&g>52?1:2)&&z.every(l=>x.measureText(l).width<=max))break}
+ x.fillStyle='#fff';z.slice(0,3).forEach((l,i)=>x.fillText(l,5*k,yN*k-(Math.min(z.length,3)-1-i)*g*1.1,max));
  if(boss){x.fillStyle=gold;x.font='100px Knewave';x.fillText('BOSS',5*k,42.8*k);x.font='38px Outfit';x.fillStyle='#d5ebe0';x.fillText('Gründer von VORTEX',5*k,46.6*k)}
- else{const g=rang(stern);x.fillStyle='#a6e83a';x.font='72px Knewave';const n='Nr. '+(nr?String(nr).padStart(3,'0'):'folgt');x.fillText(n,5*k,42*k);
-  if(g){const a=5*k+x.measureText(n).width+34;x.font='600 40px Outfit';const b=x.measureText(g).width+48;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(a,42*k-53,b,62,31):x.rect(a,42*k-53,b,62);x.fill();x.fillStyle='#0a130e';x.fillText(g,a+24,42*k-8)}
-  x.font='38px Outfit';x.fillStyle='#d5ebe0';x.fillText(since?'Dabei seit '+since.split('-').reverse().join('.'):'',5*k,46.4*k)}
- if(q&&!boss)try{await qrLaden();const c=window.qrcode(0,'M');c.addData(pruefLink(q));c.make();const n=c.getModuleCount(),t=Math.floor(250/n),G=t*n,R=26,X=W-58-G-2*R,Y=H-58-G-2*R;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(X,Y,G+2*R,G+2*R,26):x.rect(X,Y,G+2*R,G+2*R);x.fill();x.fillStyle='#0a130e';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(c.isDark(a,b))x.fillRect(X+R+b*t,Y+R+a*t,t,t)}catch{}
+ else{const g=rang(stern);x.fillStyle='#a6e83a';x.font='72px Knewave';const n='Nr. '+(nr?String(nr).padStart(3,'0'):'folgt');x.fillText(n,5*k,yR*k);
+  if(g){const a=5*k+x.measureText(n).width+34;x.font='600 40px Outfit';const b=x.measureText(g).width+48;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(a,yR*k-53,b,62,31):x.rect(a,yR*k-53,b,62);x.fill();x.fillStyle='#0a130e';x.fillText(g,a+24,yR*k-8)}
+  x.font='38px Outfit';x.fillStyle='#d5ebe0';x.fillText(since?'Dabei seit '+since.split('-').reverse().join('.'):'',5*k,yD*k)}
+ if(mitQR)try{await qrLaden();const c=window.qrcode(0,'M');c.addData(pruefLink(q));c.make();const n=c.getModuleCount(),t=Math.floor(250/n),G=t*n,R=22,X=5*k,Y=19.7*k;x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(X,Y,G+2*R,G+2*R,20):x.rect(X,Y,G+2*R,G+2*R);x.fill();x.fillStyle='#0a130e';for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(c.isDark(a,b))x.fillRect(X+R+b*t,Y+R+a*t,t,t)}catch{}
  // Rückseite: nur das Logo, so groß wie möglich, ohne die Ränder mit den Ösen
  const r=neu(),y=r.getContext('2d'),o=boss?22:0,b=.94*lo.width,h=b*(H-2*o)/(W-2*o);y.drawImage(lo,.03*lo.width,.977*lo.height-h,b,h,o,o,W-2*o,H-2*o);if(boss){y.strokeStyle=gold;y.lineWidth=22;y.strokeRect(11,11,W-22,H-22)}
  return[v,r]};
