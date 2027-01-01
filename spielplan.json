@@ -1,0 +1,225 @@
+{
+ "stand": "2027-01-01",
+ "spiele": [
+  {
+   "z": "2026-08-02T17:00Z",
+   "h": "SK Rapid",
+   "g": "SCR Altach",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 1,
+   "tg": 0,
+   "s": "aus"
+  },
+  {
+   "z": "2026-08-09T15:00Z",
+   "h": "SV Ried",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Innviertel Arena, Ried",
+   "th": 1,
+   "tg": 2,
+   "s": "aus"
+  },
+  {
+   "z": "2026-08-16T17:00Z",
+   "h": "SK Rapid",
+   "g": "Grazer AK",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 8,
+   "tg": 0,
+   "s": "aus"
+  },
+  {
+   "z": "2026-08-30T15:00Z",
+   "h": "SK Rapid",
+   "g": "Sturm Graz",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 3,
+   "tg": 1,
+   "s": "aus"
+  },
+  {
+   "z": "2026-09-02T18:30Z",
+   "h": "Red Bull Salzburg",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Red Bull Arena Salzburg, Salzburg",
+   "th": 5,
+   "tg": 1,
+   "s": "aus"
+  },
+  {
+   "z": "2026-09-12T17:30Z",
+   "h": "Wolfsberger AC",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Lavanttal-Arena, Wolfsberg",
+   "th": 0,
+   "tg": 3,
+   "s": "aus"
+  },
+  {
+   "z": "2026-09-18T17:30Z",
+   "h": "SK Rapid",
+   "g": "WSG Tirol",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 3,
+   "tg": 0,
+   "s": "aus"
+  },
+  {
+   "z": "2026-10-11T15:00Z",
+   "h": "LASK",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Raiffeisen Arena (Linz), Linz",
+   "th": 0,
+   "tg": 2,
+   "s": "aus"
+  },
+  {
+   "z": "2026-10-16T17:30Z",
+   "h": "SK Rapid",
+   "g": "TSV Hartberg",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 3,
+   "tg": 1,
+   "s": "aus"
+  },
+  {
+   "z": "2026-10-24T17:30Z",
+   "h": "SK Rapid",
+   "g": "Austria Lustenau",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 5,
+   "tg": 1,
+   "s": "aus"
+  },
+  {
+   "z": "2026-11-01T16:00Z",
+   "h": "Austria Wien",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Generali-Arena, Wien",
+   "th": 0,
+   "tg": 2,
+   "s": "aus"
+  },
+  {
+   "z": "2026-11-06T18:30Z",
+   "h": "SK Rapid",
+   "g": "Wolfsberger AC",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 6,
+   "tg": 0,
+   "s": "aus"
+  },
+  {
+   "z": "2026-11-21T18:30Z",
+   "h": "Grazer AK",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Merkur Arena, Graz",
+   "th": 0,
+   "tg": 3,
+   "s": "aus"
+  },
+  {
+   "z": "2026-11-28T18:30Z",
+   "h": "Austria Lustenau",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "SUN MINIMEAL Arena, Lustenau",
+   "th": 2,
+   "tg": 3,
+   "s": "aus"
+  },
+  {
+   "z": "2026-12-05T18:30Z",
+   "h": "SK Rapid",
+   "g": "LASK",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 0,
+   "tg": 1,
+   "s": "aus"
+  },
+  {
+   "z": "2026-12-12T18:30Z",
+   "h": "SK Rapid",
+   "g": "SV Ried",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": 4,
+   "tg": 0,
+   "s": "aus"
+  },
+  {
+   "z": "2027-01-24T16:00Z",
+   "h": "TSV Hartberg",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Profertil Arena, Hartberg",
+   "th": null,
+   "tg": null,
+   "s": ""
+  },
+  {
+   "z": "2027-01-31T16:00Z",
+   "h": "SK Rapid",
+   "g": "Austria Wien",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": null,
+   "tg": null,
+   "s": ""
+  },
+  {
+   "z": "2027-02-06T16:00Z",
+   "h": "WSG Tirol",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Tivoli Stadion Tirol, Innsbruck",
+   "th": null,
+   "tg": null,
+   "s": ""
+  },
+  {
+   "z": "2027-02-14T16:00Z",
+   "h": "Sturm Graz",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Merkur Arena, Graz",
+   "th": null,
+   "tg": null,
+   "s": ""
+  },
+  {
+   "z": "2027-02-21T16:00Z",
+   "h": "SK Rapid",
+   "g": "Red Bull Salzburg",
+   "w": "Bundesliga",
+   "o": "Allianz Stadion, Wien",
+   "th": null,
+   "tg": null,
+   "s": ""
+  },
+  {
+   "z": "2027-02-28T16:00Z",
+   "h": "SCR Altach",
+   "g": "SK Rapid",
+   "w": "Bundesliga",
+   "o": "Cashpoint-Arena, Altach",
+   "th": null,
+   "tg": null,
+   "s": ""
+  }
+ ]
+}
