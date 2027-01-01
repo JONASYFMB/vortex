@@ -8,7 +8,7 @@ def kopf(seite):
 def fuss(seite):
     shop=seite in('merch.html','agb.html','widerruf.html','download.html')
     return '<footer class="vf"><div class="vf-in"><div><p><b>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.</b></p>'+('<p>Dieser Shop gehört nicht zum SK Rapid.</p>' if shop else '')+'<p style="margin-top:10px">© 2027 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</p></div><div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#loeschen">Daten löschen</a>'+('<a href="agb.html">Einkaufsbedingungen</a><a href="widerruf.html">Vertrag widerrufen</a>' if shop else '')+'<a href="index.html#regeln">Regeln</a><a href="pruefen.html">Ausweis prüfen</a><a href="ersteller.html">Ersteller</a></div></div></footer>'
-for s in 'index merch karte spielplan mitglied pruefen impressum datenschutz agb widerruf download ersteller'.split():
+for s in 'index merch karte spielplan mitglied pruefen skript-pruefen impressum datenschutz agb widerruf download ersteller'.split():
     p=s+'.html';t=open(p,encoding='utf-8').read()
     for m,f in(('KOPF',kopf),('FUSS',fuss)):
         n=len(re.findall('<!--'+m+'-->',t))
