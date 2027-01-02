@@ -19,6 +19,11 @@ const liga=neu.length;
 for(const p of['eventsnext','eventslast']){const d=await json('https://www.thesportsdb.com/api/v1/json/123/'+p+'.php?id=134021');
  for(const e of d?.events||d?.results||[]){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(e.strTimestamp||''))continue;const x={z:e.strTimestamp.slice(0,16)+'Z',h:name(e.strHomeTeam),g:name(e.strAwayTeam),w:wett(e.strLeague),o:text(e.strVenue),th:zahl(e.intHomeScore),tg:zahl(e.intAwayScore),s:e.strPostponed==='yes'?'verschoben':zahl(e.intHomeScore)!==null?'aus':''};
   if(![x.h,x.g].includes('SK Rapid')||(liga&&x.w==='Bundesliga'))continue;neu.push(x)}}
+// Tabelle der Bundesliga für den Mitgliederbereich. Nach der Teilung im Frühjahr liefert die Quelle zwei Gruppen.
+{const d=await json('https://site.api.espn.com/apis/v2/sports/soccer/aut.1/standings');
+ const gruppen=(d?.children||[]).map(g=>{const t=(g.standings?.entries||[]).map(e=>{const w=n=>zahl(e.stats?.find(s=>s.name===n)?.value)??0;return{p:w('rank'),n:name(e.team?.displayName),sp:w('gamesPlayed'),s:w('wins'),u:w('ties'),v:w('losses'),t:w('pointsFor')+':'+w('pointsAgainst'),d:w('pointDifferential'),pk:w('points')}}).sort((a,b)=>a.p-b.p);return{n:/champion/i.test(g.name)?'Meistergruppe':/relegation|qualif/i.test(g.name)?'Qualifikationsgruppe':'',t}}).filter(g=>g.t.length);
+ if(gruppen.reduce((n,g)=>n+g.t.length,0)>=10){let alt='';try{alt=JSON.stringify(JSON.parse(readFileSync('tabelle.json','utf8')).gruppen)}catch{}
+  if(alt!==JSON.stringify(gruppen)){writeFileSync('tabelle.json',JSON.stringify({at:new Date().toISOString(),gruppen},null,1)+'\n');console.log('Tabelle neu')}}else console.log('Keine Tabelle, alter Stand bleibt')}
 if(!neu.length){console.log('Keine Quelle erreichbar, alter Spielplan bleibt.');process.exit(0)}
 const jetzt=new Date(),j=jetzt.getUTCFullYear()-(jetzt.getUTCMonth()<6?1:0),start=new Date(j+'-07-01');
 let alt={stand:'',spiele:[]};try{alt=JSON.parse(readFileSync('spielplan.json','utf8'))}catch{}

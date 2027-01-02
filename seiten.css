@@ -26,3 +26,5 @@ dl.daten{margin:0;border-top:2px solid #ffffff3d}dl.daten div{display:flex;justi
 #k-box img{box-shadow:0 14px 40px #0006}
 .zeichen{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;background:#a6e83a;color:#0a130e;font:600 52px/1 Outfit,sans-serif}.zeichen.nein{background:#fff}
 #mehr{margin:20px 0 14px}
+.tabelle{width:100%;border-collapse:collapse;font-size:17px;font-variant-numeric:tabular-nums;margin-bottom:14px}.tabelle th,.tabelle td{padding:11px 8px;text-align:right;border-bottom:1px solid #ffffff3d}.tabelle th{font-weight:600;font-size:15px;color:#d5ebe0;border-bottom:2px solid #ffffff3d}.tabelle :is(th,td):nth-child(1){width:38px;text-align:left}.tabelle :is(th,td):nth-child(2){text-align:left}.tabelle td:last-child{font-weight:700}.tabelle .wir td{background:#a6e83a;color:#0a130e;font-weight:700}
+@media(max-width:620px){.tabelle .breit{display:none}.tabelle{font-size:16px}}
