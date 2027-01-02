@@ -3,7 +3,7 @@
 // Solange etwas in [ ] steht, ist es auf der Seite gelb markiert. Leere Felder '' werden ausgeblendet.
 window.ANGABEN={
   name:'[VOR- UND NACHNAME DES VERANTWORTLICHEN ERWACHSENEN]',
-  strasse:'[STRASSE UND HAUSNUMMER]',
+  strasse:'',
   ort:'[PLZ UND ORT]',
   mail:'ghost4ops8@gmail.com',
   telefon:'[TELEFONNUMMER]',
