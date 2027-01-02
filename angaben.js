@@ -2,9 +2,9 @@
 // Verantwortlich muss ein Erwachsener sein. Bist du unter 18, trägt sich ein Elternteil ein und muss einverstanden sein.
 // Solange etwas in [ ] steht, ist es auf der Seite gelb markiert. Leere Felder '' werden ausgeblendet.
 window.ANGABEN={
-  name:'[VOR- UND NACHNAME DES VERANTWORTLICHEN ERWACHSENEN]',
+  name:'Gustav Ganz',
   strasse:'',
-  ort:'[PLZ UND ORT]',
+  ort:'1140 Wien',
   mail:'ghost4ops8@gmail.com',
   telefon:'[TELEFONNUMMER]',
   // Wer hat das Einebeissen-Motiv gezeichnet oder die Rechte daran?
@@ -47,7 +47,7 @@ window.ANGABEN={
   lieferzeit:'höchstens 6 Wochen (schneller, wenn die Sachen schon bei uns liegen)'
 };
 // Selbst gedruckt: Der Verkäufer (Erwachsener) steht als Hersteller da, sobald oben seine Daten eingetragen sind
-{const A=window.ANGABEN,d=[A.name,A.strasse,A.ort];if(!A.herstellerAnhaenger)A.herstellerAnhaenger=d.some(x=>x.startsWith('['))?'[SELBST GEDRUCKT, NAME UND ADRESSE VOM VERKÄUFER FEHLEN NOCH]':'Selbst gedruckt von '+[...d,A.mail].join(', ')}
+{const A=window.ANGABEN,d=[A.name,A.strasse,A.ort];if(!A.herstellerAnhaenger)A.herstellerAnhaenger=d.some(x=>!x||x.startsWith('['))?'[SELBST GEDRUCKT, NAME UND ADRESSE VOM VERKÄUFER FEHLEN NOCH]':'Selbst gedruckt von '+[...d,A.mail].join(', ')}
 window.ERLAUBNIS_SATZ=t=>'Das Logo des SK Rapid verwenden wir mit schriftlicher Erlaubnis des Vereins vom '+t+'.';
 // Was für den Shop noch fehlt (wird im Ersteller angezeigt)
 window.ANGABEN_FEHLT=()=>['name','strasse','ort','telefon','bildrechte','gewerbe','behoerde','kammer','umsatzsteuer','hersteller','herstellerSticker','sicherheit','sicherheitSticker','material','herstellerAnhaenger','materialAnhaenger','sicherheitAnhaenger','materialSturmhaube','sicherheitSturmhaube','materialFahne','sicherheitFahne','stange','lieferzeit'].filter(k=>{const v=String(window.ANGABEN[k]??'').trim();return v.startsWith('[')||(!v&&!['gewerbe','behoerde','kammer'].includes(k))});
