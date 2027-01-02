@@ -87,7 +87,6 @@ for(const i of['nick','mail'])$(i).addEventListener('keydown',e=>{if(e.key==='En
 $('weg').onclick=async()=>{const b=$('weg');if(!b.dataset.s){b.dataset.s=1;b.textContent='Wirklich alles löschen?';setTimeout(()=>{delete b.dataset.s;b.textContent='Meine Daten löschen'},4000);return}
  b.disabled=true;try{const db=await window.claude.use('db');await Promise.race([db.doc('loesch/'+req.id).set({sent:vxHeute()}),new Promise((_,n)=>setTimeout(n,15000))]);keep({...req,weg:true});b.hidden=true;$('weg-t').textContent='Deine Löschung ist angefragt. Der Gründer löscht deine Daten so schnell wie möglich, spätestens in einem Monat.'}catch{$('weg-t').textContent='Das hat nicht geklappt. Versuch es noch einmal oder schreib an ghost4ops8@gmail.com.'}b.disabled=false};
 watch();
-$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('msg').textContent);$('copy').textContent='Kopiert'}catch{getSelection().selectAllChildren($('msg'));$('copy').textContent='Text markiert, jetzt kopieren'}setTimeout(()=>$('copy').textContent='Text kopieren',2500)});
 }
 // Nächstes Spiel aus spielplan.json
 window.vxSpiele?.laden().then(({spiele})=>{const $=i=>document.getElementById(i),s=vxSpiele.naechste(spiele)[0];if(!s)return;$('sp-w').textContent='Nächstes Spiel, '+s.w;$('sp-p').textContent=s.h+' gegen '+s.g;$('sp-d').textContent=vxSpiele.tag(s.d)+(s.s==='offen'?'':', '+vxSpiele.uhr(s.d)+' Uhr')+'. '+vxSpiele.noch(s.d);$('spiel').hidden=false}).catch(()=>{});
