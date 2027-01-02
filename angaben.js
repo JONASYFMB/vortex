@@ -8,7 +8,7 @@ window.ANGABEN={
   mail:'ghost4ops8@gmail.com',
   telefon:'[TELEFONNUMMER]',
   // Wer hat das Einebeissen-Motiv gezeichnet oder die Rechte daran?
-  bildrechte:'Gründer des Fanclubs VORTEX',
+  bildrechte:'Gestaltung vom Gründer des Fanclubs VORTEX. Der Totenkopf beruht auf einer lizenzfreien Vorlage aus dem Internet.',
 
   // Erst ausfüllen, wenn der SK Rapid SCHRIFTLICH Ja gesagt hat und ein Erwachsener zugestimmt hat. Datum der Erlaubnis,
   // zum Beispiel '10. Jänner 2027'. Dann steht der Satz dazu im Shop. Leer heißt: Es gibt keine Erlaubnis.
