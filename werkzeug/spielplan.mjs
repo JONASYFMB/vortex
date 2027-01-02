@@ -1,4 +1,4 @@
-// Spielplan vom SK Rapid für spielplan.json. Läuft zweimal täglich und an Spieltagen abends auf GitHub, ohne Schlüssel oder Passwort.
+// Spielplan vom SK Rapid für spielplan.json. Läuft zweimal täglich und an Spieltagen öfter auf GitHub, ohne Schlüssel oder Passwort.
 // Quelle 1: ESPN (Bundesliga, alle fixen Termine und Ergebnisse). Quelle 2: TheSportsDB (nächstes und letztes Spiel, auch Cup und Europacup).
 // Fällt eine Quelle aus, bleibt der alte Stand erhalten. Es werden nur Termine und Ergebnisse gespeichert, keine Logos und keine Texte.
 import{readFileSync,writeFileSync}from'node:fs';
