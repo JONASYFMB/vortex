@@ -50,7 +50,7 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 .hint{color:var(--soft);font-size:15px;margin-top:26px}
 </style>
 <section class="band" id="ausweis"><div class="in"><h2>Mitglied werden</h2><style>#st{background:#0a130e;border-radius:16px;padding:24px}#st h3{font-size:28px;margin-bottom:10px;color:var(--foam)}#st p{margin-bottom:12px}#fcol[hidden],#st[hidden],#st-k[hidden],#st-m[hidden],#card[hidden],#echt[hidden],#again[hidden],#weg[hidden],#noch[hidden],#geraet[hidden],#eltern[hidden],#von[hidden],#spiel[hidden]{display:none}#eltern{background:#0a130e;border-radius:16px;padding:18px 18px 2px;margin-bottom:18px}.ja{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px}.ja input{width:24px;height:24px;flex:none;accent-color:var(--hot)}.ja a,.klein a{color:inherit}#hp{position:absolute;left:-9999px}</style><div class="make">
-<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><a class="btn hell" id="st-m" href="mitglied.html" hidden>Zum Mitgliederbereich</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button><button class="btn hell" id="weg" type="button" style="margin-top:10px" hidden>Meine Daten löschen</button><button class="btn hell" id="noch" type="button" style="margin-top:10px">Noch jemanden anmelden</button><button class="btn hell" id="geraet" type="button" style="margin-top:10px">Auf PC oder Handy öffnen</button><p id="ger-t" role="status" style="margin-top:12px;overflow-wrap:anywhere"></p><p id="weg-t" role="status" style="margin-top:12px"></p></div><div id="andere" style="grid-column:1/-1"></div>
+<div id="st" role="status" hidden><h3 id="st-t"></h3><p id="st-p"></p><a class="btn" id="st-k" hidden>Meine Karte öffnen</a><button class="btn" id="again" type="button" hidden>Neue Anfrage stellen</button><button class="btn hell" id="weg" type="button" style="margin-top:10px" hidden>Meine Daten löschen</button><button class="btn hell" id="geraet" type="button" style="margin-top:10px">Auf PC oder Handy öffnen</button><p id="ger-t" role="status" style="margin-top:12px;overflow-wrap:anywhere"></p><p id="weg-t" role="status" style="margin-top:12px"></p></div><div id="andere" style="grid-column:1/-1"></div>
 <div id="fcol"><p id="von" role="status" hidden style="background:#0a130e;border-radius:14px;padding:14px 18px;font-weight:600"></p><label for="nick">Vor- und Nachname</label><input type="text" id="nick" maxlength="40" autocomplete="name" placeholder="Dein Name">
 <fieldset style="margin-bottom:18px"><legend>Bist du Mitglied beim SK Rapid?</legend><label><input type="radio" name="mem" id="mem-ja" value="ja">Ja</label><label><input type="radio" name="mem" id="mem-nein" value="nein">Nein</label><label><input type="radio" name="mem" id="mem-ka" value="ka">Keine Angabe</label></fieldset>
 <label for="mail">Deine E-Mail</label><input type="email" id="mail" maxlength="80" autocomplete="email">
@@ -65,8 +65,7 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 <li class="vx-w"><h3>Digitaler Ausweis</h3><p>Mit eigener Nummer und QR-Code. Immer am Handy dabei.</p></li>
 <li class="vx-w"><h3>Neuigkeiten und Termine</h3><p>Was im Fanclub los ist, auf Wunsch mit Nachricht aufs Handy.</p></li>
 <li class="vx-w"><h3>Mitbestimmen</h3><p>Stimm über Schaldesigns und Aktionen ab.</p></li>
-<li class="vx-w"><h3>Eigener Einladungslink</h3><p>Hol deine Freunde dazu und sieh, wie viele es schon sind.</p></li></ul>
-<a class="btn dunkel" href="mitglied.html">Zum Mitgliederbereich</a></div></section>
+<li class="vx-w"><h3>Eigener Einladungslink</h3><p>Hol deine Freunde dazu und sieh, wie viele es schon sind.</p></li></ul></div></section>
 <style>
 #regeln{background:var(--deep)}#regeln ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 48px}
 #regeln p{color:var(--soft);margin:6px 0 0}
@@ -87,5 +86,5 @@ fieldset label{display:flex;gap:8px;align-items:center;min-height:44px;font-weig
 Komm dazu!</div>
 <button class="btn dunkel" id="copy">Text kopieren</button></div></section>
 <!--FUSS--><footer class="vf"><div class="vf-in"><div><p><b>VORTEX ist ein unabhängiger, nicht offiziell anerkannter Fanclub und keine Seite des SK Rapid.</b></p><p style="margin-top:10px">© 2027 VORTEX Fanclub. Alle Rechte am Einebeissen-Motiv vorbehalten.</p></div><div><a href="impressum.html">Impressum</a><a href="datenschutz.html">Datenschutz</a><a href="datenschutz.html#loeschen">Daten löschen</a><a href="index.html#regeln">Regeln</a><a href="pruefen.html">Ausweis prüfen</a><a href="ersteller.html">Ersteller</a></div></div></footer><!--/FUSS-->
-<script src="spielplan.js?v=1"></script><script src="glocke.js?v=3"></script><script src="club.js?v=9"></script>
+<script src="spielplan.js?v=1"></script><script src="glocke.js?v=3"></script><script src="club.js?v=10"></script>
 </body></html>
